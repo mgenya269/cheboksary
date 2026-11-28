@@ -2,7 +2,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // ===== ДАННЫЕ =====
-
   const SITE_DATA = window.CHEBOKSARY_DATA;
 
   if (!SITE_DATA) {
@@ -10,13 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const PLACES = Array.isArray(SITE_DATA.places)
-    ? SITE_DATA.places
-    : [];
-
-  const FOLK_HOLIDAYS = Array.isArray(SITE_DATA.folkHolidays)
-    ? SITE_DATA.folkHolidays
-    : [];
+  const PLACES = Array.isArray(SITE_DATA.places) ? SITE_DATA.places : [];
+  const FOLK_HOLIDAYS = Array.isArray(SITE_DATA.folkHolidays) ? SITE_DATA.folkHolidays : [];
 
   const CATEGORY_ICONS = {
     monument: '🗿',
@@ -27,57 +21,36 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ===== МОБИЛЬНОЕ МЕНЮ =====
-
   const menuToggle = document.getElementById('menuToggle');
   const navMenu = document.getElementById('navMenu');
-
-  const navLinks = document.querySelectorAll(
-    'nav a[href^="#"]'
-  );
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
 
   if (menuToggle && navMenu) {
     menuToggle.addEventListener('click', () => {
       const isOpen = navMenu.classList.toggle('show');
-
-      menuToggle.setAttribute(
-        'aria-label',
-        isOpen ? 'Закрыть меню' : 'Открыть меню'
-      );
+      menuToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
   }
 
   navLinks.forEach(link => {
     link.addEventListener('click', event => {
       const href = link.getAttribute('href');
-      const target = href
-        ? document.querySelector(href)
-        : null;
-
+      const target = href ? document.querySelector(href) : null;
       if (!target) return;
 
       event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-
-      navLinks.forEach(item => {
-        item.classList.remove('active');
-      });
-
+      navLinks.forEach(item => item.classList.remove('active'));
       link.classList.add('active');
 
-      if (navMenu) {
-        navMenu.classList.remove('show');
-      }
+      if (navMenu) navMenu.classList.remove('show');
     });
   });
 
   // ===== ТЁМНАЯ ТЕМА =====
-
   const themeToggle = document.getElementById('themeToggle');
-
   let savedTheme = null;
 
   try {
@@ -91,25 +64,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (themeToggle) {
-    themeToggle.textContent =
-      document.body.classList.contains('dark-theme')
-        ? '☀️'
-        : '🌙';
+    themeToggle.textContent = document.body.classList.contains('dark-theme') ? '☀️' : '🌙';
 
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark-theme');
-
-      const isDark = document.body.classList.contains(
-        'dark-theme'
-      );
-
+      const isDark = document.body.classList.contains('dark-theme');
       themeToggle.textContent = isDark ? '☀️' : '🌙';
 
       try {
-        localStorage.setItem(
-          'theme',
-          isDark ? 'dark' : 'light'
-        );
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
       } catch (error) {
         console.warn('Не удалось сохранить тему:', error);
       }
@@ -117,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===== НАСТРОЙКИ ДОСТУПНОСТИ =====
-
   const accessibilityToggle = document.getElementById('accessibilityToggle');
   const accessibilityPanel = document.getElementById('accessibilityPanel');
   const accessibilityClose = document.getElementById('accessibilityClose');
@@ -148,16 +110,11 @@ document.addEventListener('DOMContentLoaded', () => {
     motion: false
   };
 
-  let draftAccessibilitySettings = {
-    ...defaultAccessibilitySettings
-  };
+  let draftAccessibilitySettings = { ...defaultAccessibilitySettings };
 
   function getAccessibilitySettings() {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem(accessibilityStorageKey) || '{}'
-      );
-
+      const saved = JSON.parse(localStorage.getItem(accessibilityStorageKey) || '{}');
       return {
         largeText: Boolean(saved.largeText),
         contrast: Boolean(saved.contrast),
@@ -171,16 +128,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function saveAccessibilitySettings(settings) {
     try {
-      localStorage.setItem(
-        accessibilityStorageKey,
-        JSON.stringify(settings)
-      );
+      localStorage.setItem(accessibilityStorageKey, JSON.stringify(settings));
     } catch (error) {
       console.warn('Не удалось сохранить настройки:', error);
     }
   }
 
-  // Применение настроек непосредственно к сайту
   function applyAccessibilitySettings(settings) {
     Object.keys(accessibilityClassNames).forEach(key => {
       document.documentElement.classList.toggle(
@@ -190,66 +143,50 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Обновление галочек в панели
   function updateAccessibilityCheckboxes(settings) {
     Object.keys(accessibilityClassNames).forEach(key => {
       if (accessibilityControls[key]) {
-        accessibilityControls[key].checked =
-          Boolean(settings[key]);
+        accessibilityControls[key].checked = Boolean(settings[key]);
       }
     });
 
-    const allEnabled = Object.keys(accessibilityClassNames)
-      .every(key => Boolean(settings[key]));
-
-    const anyEnabled = Object.keys(accessibilityClassNames)
-      .some(key => Boolean(settings[key]));
+    const allEnabled = Object.keys(accessibilityClassNames).every(key => Boolean(settings[key]));
+    const anyEnabled = Object.keys(accessibilityClassNames).some(key => Boolean(settings[key]));
 
     if (accessibilityControls.master) {
       accessibilityControls.master.checked = allEnabled;
-      accessibilityControls.master.indeterminate =
-        anyEnabled && !allEnabled;
+      accessibilityControls.master.indeterminate = anyEnabled && !allEnabled;
     }
   }
 
-  // Чтение выбранных пользователем настроек
   function readAccessibilitySettings() {
     return {
-      largeText: accessibilityControls.largeText.checked,
-      contrast: accessibilityControls.contrast.checked,
-      controls: accessibilityControls.controls.checked,
-      motion: accessibilityControls.motion.checked
+      largeText: accessibilityControls.largeText ? accessibilityControls.largeText.checked : false,
+      contrast: accessibilityControls.contrast ? accessibilityControls.contrast.checked : false,
+      controls: accessibilityControls.controls ? accessibilityControls.controls.checked : false,
+      motion: accessibilityControls.motion ? accessibilityControls.motion.checked : false
     };
   }
 
-  // Обновление временного выбора
   function updateDraftSettings() {
     draftAccessibilitySettings = readAccessibilitySettings();
-
     updateAccessibilityCheckboxes(draftAccessibilitySettings);
-
     if (accessibilityApply) {
       accessibilityApply.textContent = 'Применить';
       accessibilityApply.classList.remove('applied');
     }
   }
 
-  // Загрузка сохранённых настроек
   function loadAccessibilitySettings() {
     const savedSettings = getAccessibilitySettings();
-
     draftAccessibilitySettings = { ...savedSettings };
-
     updateAccessibilityCheckboxes(savedSettings);
     applyAccessibilitySettings(savedSettings);
   }
 
-  // Кнопка закрытия
   function closeAccessibilityPanel() {
     if (!accessibilityPanel) return;
-
     accessibilityPanel.hidden = true;
-
     if (accessibilityToggle) {
       accessibilityToggle.setAttribute('aria-expanded', 'false');
       accessibilityToggle.focus();
@@ -257,59 +194,35 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (accessibilityToggle && accessibilityPanel) {
-
     loadAccessibilitySettings();
 
-    // Открытие панели
     accessibilityToggle.addEventListener('click', () => {
       const willOpen = accessibilityPanel.hidden;
-
       accessibilityPanel.hidden = !willOpen;
-
-      accessibilityToggle.setAttribute(
-        'aria-expanded',
-        String(willOpen)
-      );
+      accessibilityToggle.setAttribute('aria-expanded', String(willOpen));
 
       if (willOpen) {
-        // При открытии показываем уже сохранённые настройки
         draftAccessibilitySettings = getAccessibilitySettings();
-
-        updateAccessibilityCheckboxes(
-          draftAccessibilitySettings
-        );
-
-        if (accessibilityClose) {
-          accessibilityClose.focus();
-        }
+        updateAccessibilityCheckboxes(draftAccessibilitySettings);
+        if (accessibilityClose) accessibilityClose.focus();
       }
     });
 
-    // Изменение отдельных параметров — пока только выбор
     Object.keys(accessibilityClassNames).forEach(key => {
       const control = accessibilityControls[key];
-
-      if (control) {
-        control.addEventListener('change', updateDraftSettings);
-      }
+      if (control) control.addEventListener('change', updateDraftSettings);
     });
 
-    // Общая галочка
     if (accessibilityControls.master) {
       accessibilityControls.master.addEventListener('change', () => {
         const enabled = accessibilityControls.master.checked;
-
         draftAccessibilitySettings = {
           largeText: enabled,
           contrast: enabled,
           controls: enabled,
           motion: enabled
         };
-
-        updateAccessibilityCheckboxes(
-          draftAccessibilitySettings
-        );
-
+        updateAccessibilityCheckboxes(draftAccessibilitySettings);
         if (accessibilityApply) {
           accessibilityApply.textContent = 'Применить';
           accessibilityApply.classList.remove('applied');
@@ -317,36 +230,20 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // ГЛАВНАЯ КНОПКА — ПРИМЕНИТЬ
     if (accessibilityApply) {
       accessibilityApply.addEventListener('click', () => {
         draftAccessibilitySettings = readAccessibilitySettings();
-
-        applyAccessibilitySettings(
-          draftAccessibilitySettings
-        );
-
-        saveAccessibilitySettings(
-          draftAccessibilitySettings
-        );
-
+        applyAccessibilitySettings(draftAccessibilitySettings);
+        saveAccessibilitySettings(draftAccessibilitySettings);
         accessibilityApply.textContent = 'Применено ✓';
         accessibilityApply.classList.add('applied');
       });
     }
 
-    // Сброс выбора. Для вступления изменений в силу
-    // после сброса нужно нажать «Применить».
     if (accessibilityReset) {
       accessibilityReset.addEventListener('click', () => {
-        draftAccessibilitySettings = {
-          ...defaultAccessibilitySettings
-        };
-
-        updateAccessibilityCheckboxes(
-          draftAccessibilitySettings
-        );
-
+        draftAccessibilitySettings = { ...defaultAccessibilitySettings };
+        updateAccessibilityCheckboxes(draftAccessibilitySettings);
         if (accessibilityApply) {
           accessibilityApply.textContent = 'Применить';
           accessibilityApply.classList.remove('applied');
@@ -355,23 +252,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (accessibilityClose) {
-      accessibilityClose.addEventListener(
-        'click',
-        closeAccessibilityPanel
-      );
+      accessibilityClose.addEventListener('click', closeAccessibilityPanel);
     }
 
-    // Закрытие по Escape
     document.addEventListener('keydown', event => {
-      if (
-        event.key === 'Escape' &&
-        !accessibilityPanel.hidden
-      ) {
+      if (event.key === 'Escape' && !accessibilityPanel.hidden) {
         closeAccessibilityPanel();
       }
     });
 
-    // Закрытие при нажатии за пределами панели
     document.addEventListener('click', event => {
       if (
         !accessibilityPanel.hidden &&
@@ -379,19 +268,12 @@ document.addEventListener('DOMContentLoaded', () => {
         !accessibilityToggle.contains(event.target)
       ) {
         accessibilityPanel.hidden = true;
-
-        accessibilityToggle.setAttribute(
-          'aria-expanded',
-          'false'
-        );
+        accessibilityToggle.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
-  // ===== КОНЕЦ НАСТРОЕК ДОСТУПНОСТИ =====
-
   // ===== КАРТА =====
-
   const mapElement = document.getElementById('placesMap');
   const mapDayFilter = document.getElementById('mapDayFilter');
 
@@ -409,22 +291,13 @@ document.addEventListener('DOMContentLoaded', () => {
         attributionControl: false
       });
 
-      map.addControl(
-        new maplibregl.NavigationControl({
-          showCompass: false
-        }),
-        'top-right'
-      );
-
-      map.addControl(
-        new maplibregl.AttributionControl({
-          compact: true,
-          customAttribution:
-            '<a href="https://openfreemap.org" target="_blank" rel="noopener">© OpenFreeMap</a> · ' +
-            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
-        }),
-        'bottom-right'
-      );
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(new maplibregl.AttributionControl({
+        compact: true,
+        customAttribution:
+          '<a href="https://openfreemap.org" target="_blank" rel="noopener">© OpenFreeMap</a> · ' +
+          '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+      }), 'bottom-right');
 
       function clearMarkers() {
         markers.forEach(marker => marker.remove());
@@ -433,22 +306,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       function renderMapMarkers() {
         if (!mapReady) return;
-
         clearMarkers();
 
-        const selectedDay = mapDayFilter
-          ? mapDayFilter.value
-          : 'all';
+        const selectedDay = mapDayFilter ? mapDayFilter.value : 'all';
 
         const visiblePlaces = PLACES.filter(place => {
-          const validCoordinates =
-            Number.isFinite(Number(place.lat)) &&
-            Number.isFinite(Number(place.lng));
-
-          const matchesDay =
-            selectedDay === 'all' ||
-            String(place.day) === selectedDay;
-
+          const validCoordinates = Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng));
+          const matchesDay = selectedDay === 'all' || String(place.day) === selectedDay;
           return validCoordinates && matchesDay;
         });
 
@@ -458,13 +322,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         visiblePlaces.forEach(place => {
           const markerElement = document.createElement('div');
-
-          markerElement.className =
-            'map-marker cat-' + place.category;
-
-          markerElement.textContent =
-            CATEGORY_ICONS[place.category] || '📍';
-
+          markerElement.className = 'map-marker cat-' + (place.category || 'sights');
+          markerElement.textContent = CATEGORY_ICONS[place.category] || '📍';
           markerElement.title = place.name;
 
           const popupContent = document.createElement('div');
@@ -478,31 +337,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
           const meta = document.createElement('div');
           meta.className = 'map-popup-meta';
+          meta.textContent = (place.address || '') + ' · День ' + place.day;
 
-          meta.textContent =
-            (place.address || '') +
-            ' · День ' +
-            place.day;
+          popupContent.append(title, description, meta);
 
-          popupContent.append(
-            title,
-            description,
-            meta
-          );
+          const popup = new maplibregl.Popup({ offset: 36, maxWidth: '280px' }).setDOMContent(popupContent);
+          const coordinates = [Number(place.lng), Number(place.lat)];
 
-          const popup = new maplibregl.Popup({
-            offset: 36,
-            maxWidth: '280px'
-          }).setDOMContent(popupContent);
-
-          const coordinates = [
-            Number(place.lng),
-            Number(place.lat)
-          ];
-
-          const marker = new maplibregl.Marker({
-            element: markerElement
-          })
+          const marker = new maplibregl.Marker({ element: markerElement })
             .setLngLat(coordinates)
             .setPopup(popup)
             .addTo(map);
@@ -513,24 +355,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (visiblePlaces.length === 1) {
           const place = visiblePlaces[0];
-
-          map.flyTo({
-            center: [
-              Number(place.lng),
-              Number(place.lat)
-            ],
-            zoom: 14.5,
-            duration: 500
-          });
-
+          map.flyTo({ center: [Number(place.lng), Number(place.lat)], zoom: 14.5, duration: 500 });
         } else {
           map.fitBounds(bounds, {
-            padding: {
-              top: 60,
-              bottom: 60,
-              left: 40,
-              right: 40
-            },
+            padding: { top: 60, bottom: 60, left: 40, right: 40 },
             maxZoom: 14,
             duration: 500
           });
@@ -538,106 +366,66 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (mapDayFilter) {
-        mapDayFilter.addEventListener(
-          'change',
-          renderMapMarkers
-        );
+        mapDayFilter.addEventListener('change', renderMapMarkers);
       }
 
       document.querySelectorAll('.map-link').forEach(link => {
         link.addEventListener('click', event => {
           event.preventDefault();
-
           const day = link.dataset.day;
-
           if (mapDayFilter) {
             mapDayFilter.value = day;
             renderMapMarkers();
           }
-
-          const mapSection = document.getElementById(
-            'places-map'
-          );
-
+          const mapSection = document.getElementById('places-map');
           if (mapSection) {
-            mapSection.scrollIntoView({
-              behavior: 'smooth',
-              block: 'start'
-            });
+            mapSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
-
-          window.setTimeout(() => {
-            if (map) map.resize();
-          }, 350);
+          window.setTimeout(() => { if (map) map.resize(); }, 350);
         });
       });
 
       map.on('load', () => {
         mapReady = true;
-
         map.resize();
         renderMapMarkers();
       });
 
       map.on('error', event => {
-        console.warn(
-          'Ошибка карты или загрузки тайлов:',
-          event.error || event
-        );
+        console.warn('Ошибка карты или загрузки тайлов:', event.error || event);
       });
 
       if ('ResizeObserver' in window) {
-        const resizeObserver = new ResizeObserver(() => {
-          if (map) map.resize();
-        });
-
+        const resizeObserver = new ResizeObserver(() => { if (map) map.resize(); });
         resizeObserver.observe(mapElement);
       }
 
     } catch (error) {
       console.error('Не удалось создать карту:', error);
-
-      mapElement.textContent =
-        'Не удалось загрузить карту. Проверьте подключение к интернету.';
+      mapElement.textContent = 'Не удалось загрузить карту. Проверьте подключение к интернету.';
     }
-
   } else if (mapElement) {
-    mapElement.textContent =
-      'Библиотека карты не загрузилась. Проверьте подключение к интернету.';
+    mapElement.textContent = 'Библиотека карты не загрузилась. Проверьте подключение к интернету.';
   }
 
   // ===== ФИЛЬТР ГАЛЕРЕИ =====
-
-  const filterButtons = document.querySelectorAll(
-    '.filters button'
-  );
-
-  const galleryItems = document.querySelectorAll(
-    '.gallery-item'
-  );
+  const filterButtons = document.querySelectorAll('.filters button');
+  const galleryItems = document.querySelectorAll('.gallery-item');
 
   filterButtons.forEach(button => {
     button.addEventListener('click', () => {
-      filterButtons.forEach(item => {
-        item.classList.remove('active');
-      });
-
+      filterButtons.forEach(item => item.classList.remove('active'));
       button.classList.add('active');
 
       const filter = button.dataset.filter;
-
       galleryItems.forEach(item => {
-        const visible =
-          filter === 'all' ||
-          item.dataset.cat === filter;
-
+        const visible = filter === 'all' || item.dataset.cat === filter;
         item.style.display = visible ? 'flex' : 'none';
       });
     });
   });
 
   // ===== МОДАЛЬНОЕ ОКНО ГАЛЕРЕИ =====
-
   const modal = document.getElementById('modal');
   const modalTitle = document.getElementById('modalTitle');
   const modalDesc = document.getElementById('modalDesc');
@@ -646,25 +434,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lastGalleryItem = null;
 
-  if (
-    modal &&
-    modalTitle &&
-    modalDesc &&
-    modalBig &&
-    modalClose
-  ) {
+  if (modal && modalTitle && modalDesc && modalBig && modalClose) {
     function openGalleryModal(item) {
       lastGalleryItem = item;
-
       modalTitle.textContent = item.dataset.title || '';
       modalDesc.textContent = item.dataset.desc || '';
 
-      const photoClass = Array.from(
-        item.classList
-      ).find(name => /^g\d+$/.test(name));
-
-      modalBig.className =
-        'big ' + (photoClass || '');
+      const photoClass = Array.from(item.classList).find(name => /^g\d+$/.test(name));
+      modalBig.className = 'big ' + (photoClass || '');
 
       modal.classList.add('open');
       modalClose.focus();
@@ -672,175 +449,89 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeGalleryModal() {
       modal.classList.remove('open');
-
-      if (lastGalleryItem) {
-        lastGalleryItem.focus();
-      }
+      if (lastGalleryItem) lastGalleryItem.focus();
     }
 
     galleryItems.forEach(item => {
-      item.addEventListener('click', () => {
-        openGalleryModal(item);
-      });
-
+      item.addEventListener('click', () => openGalleryModal(item));
       item.addEventListener('keydown', event => {
-        if (
-          event.key === 'Enter' ||
-          event.key === ' '
-        ) {
+        if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           openGalleryModal(item);
         }
       });
     });
 
-    modalClose.addEventListener(
-      'click',
-      closeGalleryModal
-    );
-
-    modal.addEventListener('click', event => {
-      if (event.target === modal) {
-        closeGalleryModal();
-      }
-    });
+    modalClose.addEventListener('click', closeGalleryModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeGalleryModal(); });
 
     document.addEventListener('keydown', event => {
-      if (
-        event.key === 'Escape' &&
-        modal.classList.contains('open')
-      ) {
+      if (event.key === 'Escape' && modal.classList.contains('open')) {
         closeGalleryModal();
       }
     });
   }
 
   // ===== АНИМАЦИИ ПРИ ПРОКРУТКЕ =====
-
   const fadeElements = document.querySelectorAll('.fade-in');
 
   if ('IntersectionObserver' in window) {
-    document.documentElement.classList.add(
-      'js-animations'
-    );
+    document.documentElement.classList.add('js-animations');
+    const fadeObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
 
-    const fadeObserver = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            fadeObserver.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.08
-      }
-    );
-
-    fadeElements.forEach(element => {
-      fadeObserver.observe(element);
-    });
-
+    fadeElements.forEach(element => fadeObserver.observe(element));
   } else {
-    fadeElements.forEach(element => {
-      element.classList.add('visible');
-    });
+    fadeElements.forEach(element => element.classList.add('visible'));
   }
 
   // ===== КНОПКА НАВЕРХ =====
-
   const toTopBtn = document.getElementById('toTop');
 
   if (toTopBtn) {
     function updateToTopButton() {
-      toTopBtn.classList.toggle(
-        'visible',
-        window.scrollY > 400
-      );
+      toTopBtn.classList.toggle('visible', window.scrollY > 400);
     }
 
-    window.addEventListener(
-      'scroll',
-      updateToTopButton,
-      { passive: true }
-    );
-
+    window.addEventListener('scroll', updateToTopButton, { passive: true });
     updateToTopButton();
 
     toTopBtn.addEventListener('click', () => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
   // ===== ВОЗРАСТ ГОРОДА =====
-
   const cityYears = document.getElementById('cityYears');
-
   if (cityYears) {
-    cityYears.textContent =
-      (new Date().getFullYear() - 1469) + '+';
+    cityYears.textContent = (new Date().getFullYear() - 1469) + '+';
   }
 
   // ===== НАРОДНЫЙ КАЛЕНДАРЬ =====
-
   function getEasterDate(year) {
     const a = year % 4;
     const b = year % 7;
     const c = year % 19;
-
     const d = (19 * c + 15) % 30;
     const e = (2 * a + 4 * b - d + 34) % 7;
-
-    const julianMonth = Math.floor(
-      (d + e + 114) / 31
-    );
-
-    const julianDay =
-      ((d + e + 114) % 31) + 1;
-
-    const calendarDifference =
-      Math.floor(year / 100) -
-      Math.floor(year / 400) - 2;
-
-    const utcDate = new Date(
-      Date.UTC(
-        year,
-        julianMonth - 1,
-        julianDay + calendarDifference
-      )
-    );
-
-    return new Date(
-      utcDate.getUTCFullYear(),
-      utcDate.getUTCMonth(),
-      utcDate.getUTCDate()
-    );
+    const julianMonth = Math.floor((d + e + 114) / 31);
+    const julianDay = ((d + e + 114) % 31) + 1;
+    const calendarDifference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+    const utcDate = new Date(Date.UTC(year, julianMonth - 1, julianDay + calendarDifference));
+    return new Date(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate());
   }
 
   function nearestSundayTo(year, month, day) {
     const reference = new Date(year, month, day);
-
-    const before = new Date(
-      year,
-      month,
-      day - reference.getDay()
-    );
-
-    const after = new Date(
-      year,
-      month,
-      day + ((7 - reference.getDay()) % 7)
-    );
-
-    return (
-      reference - before <= after - reference
-        ? before
-        : after
-    );
+    const before = new Date(year, month, day - reference.getDay());
+    const after = new Date(year, month, day + ((7 - reference.getDay()) % 7));
+    return reference - before <= after - reference ? before : after;
   }
 
   function getHolidayPeriod(holiday, year) {
@@ -848,87 +539,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     switch (holiday.dateRule) {
       case 'fixed': {
-        const date = new Date(
-          year,
-          holiday.month,
-          holiday.day
-        );
-
-        return {
-          start: date,
-          end: date,
-          type: 'date'
-        };
+        const date = new Date(year, holiday.month, holiday.day);
+        return { start: date, end: date, type: 'date' };
       }
-
       case 'easter': {
         const date = getEasterDate(year);
-
-        date.setDate(
-          date.getDate() + (holiday.offset || 0)
-        );
-
-        return {
-          start: date,
-          end: date,
-          type: 'date'
-        };
+        date.setDate(date.getDate() + (holiday.offset || 0));
+        return { start: date, end: date, type: 'date' };
       }
-
       case 'nearestSunday': {
-        const date = nearestSundayTo(
-          year,
-          holiday.month,
-          holiday.day
-        );
-
-        return {
-          start: date,
-          end: date,
-          type: 'date'
-        };
+        const date = nearestSundayTo(year, holiday.month, holiday.day);
+        return { start: date, end: date, type: 'date' };
       }
-
       case 'month': {
-        const start = new Date(
-          year,
-          holiday.month,
-          1
-        );
-
-        const end = new Date(
-          year,
-          holiday.month + 1,
-          0
-        );
-
-        return {
-          start,
-          end,
-          type: 'month'
-        };
+        const start = new Date(year, holiday.month, 1);
+        const end = new Date(year, holiday.month + 1, 0);
+        return { start, end, type: 'month' };
       }
-
       default:
         return null;
     }
   }
 
   function pluralDays(number) {
-    if (
-      number % 10 === 1 &&
-      number % 100 !== 11
-    ) {
-      return 'день';
-    }
-
-    if (
-      [2, 3, 4].includes(number % 10) &&
-      ![12, 13, 14].includes(number % 100)
-    ) {
-      return 'дня';
-    }
-
+    if (number % 10 === 1 && number % 100 !== 11) return 'день';
+    if ([2, 3, 4].includes(number % 10) && ![12, 13, 14].includes(number % 100)) return 'дня';
     return 'дней';
   }
 
@@ -937,184 +572,75 @@ document.addEventListener('DOMContentLoaded', () => {
     const date = occurrence.start;
 
     if (occurrence.type === 'month') {
-      const monthName = date.toLocaleDateString(
-        'ru-RU',
-        { month: 'long' }
-      );
-
-      return (
-        (holiday.approx ? '≈ ' : '') +
-        'в течение ' +
-        monthName
-      );
+      const monthName = date.toLocaleDateString('ru-RU', { month: 'long' });
+      return (holiday.approx ? '≈ ' : '') + 'в течение ' + monthName;
     }
 
-    const formattedDate = date.toLocaleDateString(
-      'ru-RU',
-      {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }
-    );
+    const formattedDate = date.toLocaleDateString('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
 
-    return (
-      (holiday.approx ? '≈ ' : '') +
-      formattedDate
-    );
+    return (holiday.approx ? '≈ ' : '') + formattedDate;
   }
 
   function getCalendarOccurrences(year) {
     const occurrences = [];
-
     FOLK_HOLIDAYS.forEach(holiday => {
-      const period = getHolidayPeriod(
-        holiday,
-        year
-      );
-
+      const period = getHolidayPeriod(holiday, year);
       if (!period) return;
-
-      if (
-        isNaN(period.start.getTime()) ||
-        isNaN(period.end.getTime())
-      ) {
-        return;
-      }
-
-      occurrences.push({
-        holiday,
-        start: period.start,
-        end: period.end,
-        type: period.type
-      });
+      if (isNaN(period.start.getTime()) || isNaN(period.end.getTime())) return;
+      occurrences.push({ holiday, start: period.start, end: period.end, type: period.type });
     });
-
-    return occurrences.sort(
-      (a, b) => a.start - b.start
-    );
+    return occurrences.sort((a, b) => a.start - b.start);
   }
 
   function dateOnlyValue(date) {
-    return Date.UTC(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate()
-    );
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
   function renderFolkCalendar() {
-    const nameElement = document.getElementById(
-      'nextHolidayName'
-    );
-
-    const dateElement = document.getElementById(
-      'nextHolidayDate'
-    );
-
-    const descElement = document.getElementById(
-      'nextHolidayDesc'
-    );
-
-    const countdownElement = document.getElementById(
-      'nextHolidayCountdown'
-    );
-
-    const listElement = document.getElementById(
-      'holidayList'
-    );
+    const nameElement = document.getElementById('nextHolidayName');
+    const dateElement = document.getElementById('nextHolidayDate');
+    const descElement = document.getElementById('nextHolidayDesc');
+    const countdownElement = document.getElementById('nextHolidayCountdown');
+    const listElement = document.getElementById('holidayList');
 
     if (!listElement) return;
 
     const today = new Date();
-
     today.setHours(0, 0, 0, 0);
-
     const year = today.getFullYear();
 
-    const currentYearEvents =
-      getCalendarOccurrences(year);
+    const currentYearEvents = getCalendarOccurrences(year);
+    const nextYearEvents = getCalendarOccurrences(year + 1);
+    const allEvents = [...currentYearEvents, ...nextYearEvents].sort((a, b) => a.start - b.start);
+    const nextEvent = allEvents.find(event => event.end >= today);
 
-    const nextYearEvents =
-      getCalendarOccurrences(year + 1);
-
-    const allEvents = [
-      ...currentYearEvents,
-      ...nextYearEvents
-    ].sort((a, b) => a.start - b.start);
-
-    const nextEvent = allEvents.find(event => {
-      return event.end >= today;
-    });
-
-    if (
-      nextEvent &&
-      nameElement &&
-      dateElement &&
-      descElement &&
-      countdownElement
-    ) {
-      nameElement.textContent =
-        nextEvent.holiday.name +
-        ' — ' +
-        nextEvent.holiday.ru;
-
-      dateElement.textContent =
-        formatHolidayPeriod(nextEvent);
-
-      descElement.textContent =
-        nextEvent.holiday.desc;
+    if (nextEvent && nameElement && dateElement && descElement && countdownElement) {
+      nameElement.textContent = nextEvent.holiday.name + ' — ' + nextEvent.holiday.ru;
+      dateElement.textContent = formatHolidayPeriod(nextEvent);
+      descElement.textContent = nextEvent.holiday.desc;
 
       if (nextEvent.type === 'month') {
-        const isCurrentPeriod =
-          today >= nextEvent.start &&
-          today <= nextEvent.end;
-
-        countdownElement.textContent =
-          isCurrentPeriod
-            ? 'Сейчас ориентировочный период этого обряда'
-            : 'Период указан ориентировочно';
-
-        countdownElement.style.background =
-          'rgba(185,75,61,.1)';
-
+        const isCurrentPeriod = today >= nextEvent.start && today <= nextEvent.end;
+        countdownElement.textContent = isCurrentPeriod
+          ? 'Сейчас ориентировочный период этого обряда'
+          : 'Период указан ориентировочно';
+        countdownElement.style.background = 'rgba(185,75,61,.1)';
         countdownElement.style.color = '#9c4035';
-
       } else {
-        const days = Math.max(
-          0,
-          Math.round(
-            (
-              dateOnlyValue(nextEvent.start) -
-              dateOnlyValue(today)
-            ) / 86400000
-          )
-        );
+        const days = Math.max(0, Math.round(
+          (dateOnlyValue(nextEvent.start) - dateOnlyValue(today)) / 86400000
+        ));
 
         if (days === 0) {
-          countdownElement.textContent =
-            '🎉 Сегодня — ' +
-            nextEvent.holiday.name +
-            '!';
-
-          countdownElement.style.background =
-            '#e7f1e9';
-
-          countdownElement.style.color =
-            '#1e665c';
-
+          countdownElement.textContent = '🎉 Сегодня — ' + nextEvent.holiday.name + '!';
+          countdownElement.style.background = '#e7f1e9';
+          countdownElement.style.color = '#1e665c';
         } else {
-          countdownElement.textContent =
-            '⏳ До события: ' +
-            days +
-            ' ' +
-            pluralDays(days);
-
-          countdownElement.style.background =
-            'rgba(185,75,61,.1)';
-
-          countdownElement.style.color =
-            '#9c4035';
+          countdownElement.textContent = '⏳ До события: ' + days + ' ' + pluralDays(days);
+          countdownElement.style.background = 'rgba(185,75,61,.1)';
+          countdownElement.style.color = '#9c4035';
         }
       }
     }
@@ -1123,26 +649,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currentYearEvents.forEach(occurrence => {
       const holiday = occurrence.holiday;
-
-      const isToday =
-        occurrence.type === 'date' &&
-        dateOnlyValue(occurrence.start) ===
-          dateOnlyValue(today);
+      const isToday = occurrence.type === 'date' &&
+        dateOnlyValue(occurrence.start) === dateOnlyValue(today);
 
       const item = document.createElement('div');
-
-      item.className =
-        'holiday-item' +
-        (isToday ? ' holiday-today' : '');
+      item.className = 'holiday-item' + (isToday ? ' holiday-today' : '');
 
       const info = document.createElement('div');
       info.className = 'holiday-info';
 
       const title = document.createElement('h4');
-
-      title.textContent =
-        holiday.name +
-        (isToday ? ' — сегодня! 🎉' : '');
+      title.textContent = holiday.name + (isToday ? ' — сегодня! 🎉' : '');
 
       const ruName = document.createElement('p');
       ruName.className = 'ru-name';
@@ -1150,75 +667,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const when = document.createElement('p');
       when.className = 'date';
-
-      when.textContent =
-        formatHolidayPeriod(occurrence);
+      when.textContent = formatHolidayPeriod(occurrence);
 
       const desc = document.createElement('p');
       desc.className = 'desc';
       desc.textContent = holiday.desc || '';
 
-      info.append(
-        title,
-        ruName,
-        when,
-        desc
-      );
-
+      info.append(title, ruName, when, desc);
       item.appendChild(info);
       listElement.appendChild(item);
     });
 
     if (!currentYearEvents.length) {
       const empty = document.createElement('p');
-
-      empty.textContent =
-        'Праздники пока не добавлены.';
-
+      empty.textContent = 'Праздники пока не добавлены.';
       listElement.appendChild(empty);
     }
   }
-
-  // ===== ОБНОВЛЕНИЕ КАЛЕНДАРЯ =====
 
   try {
     renderFolkCalendar();
 
     function scheduleCalendarRefresh() {
       const now = new Date();
-
-      const nextMidnight = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1
-      );
-
-      const delay = Math.max(
-        1000,
-        nextMidnight.getTime() -
-          now.getTime() +
-          1000
-      );
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const delay = Math.max(1000, nextMidnight.getTime() - now.getTime() + 1000);
 
       window.setTimeout(() => {
         try {
           renderFolkCalendar();
-
         } catch (error) {
-          console.warn(
-            'Ошибка обновления календаря:',
-            error
-          );
+          console.warn('Ошибка обновления календаря:', error);
         }
-
         scheduleCalendarRefresh();
       }, delay);
     }
 
     scheduleCalendarRefresh();
-
   } catch (error) {
     console.error('Ошибка календаря:', error);
   }
-
 });
