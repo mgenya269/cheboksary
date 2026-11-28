@@ -18,8 +18,12 @@
       <li><a href="#route" class="active">Маршрут</a></li>
       <li><a href="#places-map">Карта</a></li>
       <li><a href="#gallery">Галерея</a></li>
+      <li><a href="#afisha">Афиша</a></li>
+      <li><a href="#history">История</a></li>
+      <li><a href="#checklist">Чек-лист</a></li>
       <li><a href="#culture">Культура</a></li>
       <li><a href="#events">Календарь</a></li>
+      <li><a href="#details">Детали</a></li>
     </ul>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">🌙</button>
     <button class="accessibility-toggle" id="accessibilityToggle" type="button"
@@ -59,7 +63,6 @@
       <button id="accessibilityReset" type="button">Сбросить настройки</button>
     </div>
   </section>
-  <!-- ВАЖНО: секция доступности закрыта ДО главного экрана -->
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
   <header class="hero">
@@ -251,6 +254,39 @@
     </div>
   </section>
 
+  <!-- АФИША -->
+  <section id="afisha" class="fade-in">
+    <h2 class="section-title">Афиша на 2 недели</h2>
+    <p class="section-sub">Фестивали, концерты, ярмарки и забеги — что происходит прямо сейчас.</p>
+    <div class="afisha-grid" id="afishaGrid"></div>
+  </section>
+
+  <!-- ИСТОРИЯ -->
+  <section id="history" class="fade-in">
+    <h2 class="section-title">История города</h2>
+    <p class="section-sub">Ключевые события в жизни Чебоксар — от первого упоминания до наших дней.</p>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- ЧЕК-ЛИСТ -->
+  <section id="checklist" class="fade-in">
+    <h2 class="section-title">Чек-лист туриста</h2>
+    <p class="section-sub">Отмечай, что уже сделал. Прогресс сохраняется.</p>
+    <div class="checklist-wrapper">
+      <div class="checklist-progress"><div class="checklist-progress-fill" id="checklistProgressFill"></div></div>
+      <p class="checklist-status" id="checklistStatus">0 из 0 выполнено</p>
+      <div class="checklist-list" id="checklistList"></div>
+      <div class="checklist-achievement" id="checklistAchievement"></div>
+    </div>
+  </section>
+
+  <!-- ГОРОД В ДЕТАЛЯХ -->
+  <section id="details" class="fade-in">
+    <h2 class="section-title">Город в деталях</h2>
+    <p class="section-sub">Микроистории о мелочах, которые цепляют.</p>
+    <div class="details-grid" id="detailsGrid"></div>
+  </section>
+
   <!-- НАРОДНЫЙ КАЛЕНДАРЬ -->
   <section id="events" class="fade-in">
     <h2 class="section-title">Народный календарь Чувашии</h2>
@@ -283,45 +319,15 @@
   </section>
 
   <button class="to-top" id="toTop" type="button" aria-label="Наверх">↑</button>
-<!-- АФИША -->
-<section id="afisha" class="fade-in">
-  <h2 class="section-title">Афиша на 2 недели</h2>
-  <p class="section-sub">Фестивали, концерты, ярмарки и забеги — что происходит прямо сейчас.</p>
-  <div class="afisha-grid" id="afishaGrid"></div>
-</section>
 
-<!-- ИСТОРИЯ -->
-<section id="history" class="fade-in">
-  <h2 class="section-title">История города</h2>
-  <p class="section-sub">Ключевые события в жизни Чебоксар — от первого упоминания до наших дней.</p>
-  <div class="timeline" id="timeline"></div>
-</section>
-
-<!-- ЧЕК-ЛИСТ -->
-<section id="checklist" class="fade-in">
-  <h2 class="section-title">Чек-лист туриста</h2>
-  <p class="section-sub">Отмечай, что уже сделал. Прогресс сохраняется.</p>
-  <div class="checklist-wrapper">
-    <div class="checklist-progress"><div class="checklist-progress-fill" id="checklistProgressFill"></div></div>
-    <p class="checklist-status" id="checklistStatus">0 из 0 выполнено</p>
-    <div class="checklist-list" id="checklistList"></div>
-    <div class="checklist-achievement" id="checklistAchievement"></div>
-  </div>
-</section>
-
-<!-- ГОРОД В ДЕТАЛЯХ -->
-<section id="details" class="fade-in">
-  <h2 class="section-title">Город в деталях</h2>
-  <p class="section-sub">Микроистории о мелочах, которые цепляют.</p>
-  <div class="details-grid" id="detailsGrid"></div>
-</section>
   <!-- ПОДВАЛ -->
   <footer>
     <div class="logo">🌊 ЧЕБОКСАРЫ</div>
     <p>Сайт-путеводитель по столице Чувашской Республики</p>
     <div class="footer-links">
       <a href="#route">Маршрут</a><a href="#places-map">Карта</a><a href="#gallery">Галерея</a>
-      <a href="#culture">Культура</a><a href="#events">Календарь</a><a href="#about">О городе</a>
+      <a href="#afisha">Афиша</a><a href="#history">История</a><a href="#checklist">Чек-лист</a>
+      <a href="#culture">Культура</a><a href="#events">Календарь</a><a href="#about">О городе</a><a href="#details">Детали</a>
     </div>
     <p style="margin-top:16px;font-size:.85rem;opacity:.7;">
       Сделано с любовью к городу на Волге · 2026
