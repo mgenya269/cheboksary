@@ -13,9 +13,7 @@
   <!-- НАВИГАЦИЯ -->
   <nav>
     <div class="logo">🌊 ЧЕБОКСАРЫ</div>
-
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню">☰</button>
-
     <ul id="navMenu">
       <li><a href="#route" class="active">Маршрут</a></li>
       <li><a href="#places-map">Карта</a></li>
@@ -23,9 +21,7 @@
       <li><a href="#culture">Культура</a></li>
       <li><a href="#events">Календарь</a></li>
     </ul>
-
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">🌙</button>
-
     <button class="accessibility-toggle" id="accessibilityToggle" type="button"
       aria-label="Настройки доступности" aria-expanded="false" aria-controls="accessibilityPanel">♿</button>
   </nav>
@@ -37,43 +33,33 @@
       <h2>Настройки доступности</h2>
       <button id="accessibilityClose" type="button" aria-label="Закрыть настройки">×</button>
     </div>
-
     <p>Настройте отображение сайта под себя.</p>
-
     <label class="accessibility-option">
       <input type="checkbox" id="accessibilityMaster">
       <span><strong>Включить все улучшения</strong></span>
     </label>
-
     <label class="accessibility-option">
       <input type="checkbox" id="accessibilityLargeText">
       <span>Увеличенный текст</span>
     </label>
-
     <label class="accessibility-option">
       <input type="checkbox" id="accessibilityContrast">
       <span>Высокая контрастность</span>
     </label>
-
     <label class="accessibility-option">
       <input type="checkbox" id="accessibilityControls">
       <span>Крупные кнопки и элементы</span>
     </label>
-
     <label class="accessibility-option">
       <input type="checkbox" id="accessibilityMotion">
       <span>Уменьшить анимацию</span>
     </label>
-
     <div class="accessibility-panel-actions">
-  <button id="accessibilityApply" type="button" class="accessibility-apply">
-    Применить
-  </button>
-
-  <button id="accessibilityReset" type="button">
-    Сбросить настройки
-  </button>
+      <button id="accessibilityApply" type="button" class="accessibility-apply">Применить</button>
+      <button id="accessibilityReset" type="button">Сбросить настройки</button>
     </div>
+  </section>
+  <!-- ВАЖНО: секция доступности закрыта ДО главного экрана -->
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
   <header class="hero">
@@ -93,8 +79,6 @@
       Семь дней, чтобы познакомиться с городом.
       Под списком дня — переход к его точкам на карте.
     </p>
-
-    <!-- КАРТОЧКИ ДНЕЙ -->
     <div class="days">
       <div class="day-card" id="day-1">
         <h3>📅 День 1 — Знакомство с городом</h3>
@@ -107,7 +91,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="1">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-2">
         <h3>📅 День 2 — История и музеи</h3>
         <ul>
@@ -119,7 +102,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="2">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-3">
         <h3>📅 День 3 — Волга и набережная</h3>
         <ul>
@@ -131,7 +113,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="3">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-4">
         <h3>📅 День 4 — Природа и парки</h3>
         <ul>
@@ -143,7 +124,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="4">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-5">
         <h3>📅 День 5 — Культура и искусство</h3>
         <ul>
@@ -155,7 +135,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="5">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-6">
         <h3>📅 День 6 — Гастрономия и отдых</h3>
         <ul>
@@ -167,7 +146,6 @@
         </ul>
         <a href="#places-map" class="map-link" data-day="6">Показать на карте</a>
       </div>
-
       <div class="day-card" id="day-7">
         <h3>📅 День 7 — Заволжье и природа</h3>
         <ul>
@@ -192,7 +170,6 @@
         📍 — прогулочные места · 🗿 — памятники ·
         🏛️ — музеи · 🌳 — парки · ⛪ — храмы
       </p>
-
       <div class="map-toolbar">
         <select id="mapDayFilter">
           <option value="all">Все дни маршрута</option>
@@ -205,7 +182,6 @@
           <option value="7">День 7 — Заволжье и природа</option>
         </select>
       </div>
-
       <div id="placesMap" aria-label="Интерактивная карта достопримечательностей Чебоксар"></div>
     </section>
   </section>
@@ -214,7 +190,6 @@
   <section id="gallery" class="fade-in">
     <h2 class="section-title">Чебоксары в деталях</h2>
     <p class="section-sub">Нажми на карточку, чтобы узнать подробнее.</p>
-
     <div class="filters">
       <button class="active" data-filter="all">Все</button>
       <button data-filter="arch">Архитектура</button>
@@ -222,67 +197,17 @@
       <button data-filter="people">Люди</button>
       <button data-filter="museums">Музеи</button>
     </div>
-
     <div class="gallery" id="galleryGrid">
-      <div class="gallery-item g1" role="button" tabindex="0"
-        data-cat="arch" data-title="Монумент Матери-Покровительницы"
-        data-desc="46-метровая статуя на берегу залива — символ города.">
-        <span class="label">Мать-Покровительница</span>
-      </div>
-
-      <div class="gallery-item g2" role="button" tabindex="0"
-        data-cat="nature" data-title="Чебоксарский залив"
-        data-desc="Искусственный водоём в центре города, любимое место прогулок.">
-        <span class="label">Чебоксарский залив</span>
-      </div>
-
-      <div class="gallery-item g3" role="button" tabindex="0"
-        data-cat="arch" data-title="Бульвар купца Ефремова"
-        data-desc="Пешеходная улица с купеческими особняками XIX века.">
-        <span class="label">Бульвар Ефремова</span>
-      </div>
-
-      <div class="gallery-item g4" role="button" tabindex="0"
-        data-cat="people" data-title="Праздник Акатуй"
-        data-desc="Чувашский праздник плуга, который отмечают летом.">
-        <span class="label">Акатуй</span>
-      </div>
-
-      <div class="gallery-item g5" role="button" tabindex="0"
-        data-cat="nature" data-title="Московская набережная"
-        data-desc="Многокилометровая набережная вдоль Волги.">
-        <span class="label">Московская набережная</span>
-      </div>
-
-      <div class="gallery-item g6" role="button" tabindex="0"
-        data-cat="arch" data-title="Введенский собор"
-        data-desc="Старейшее здание Чебоксар, построенное в XVII веке.">
-        <span class="label">Введенский собор</span>
-      </div>
-
-      <div class="gallery-item g7" role="button" tabindex="0"
-        data-cat="museums" data-title="Музей В. И. Чапаева"
-        data-desc="Экспозиция о жизни и деятельности легендарного начдива.">
-        <span class="label">Музей Чапаева</span>
-      </div>
-
-      <div class="gallery-item g8" role="button" tabindex="0"
-        data-cat="museums" data-title="Чувашский художественный музей"
-        data-desc="Крупнейший культурный центр республики.">
-        <span class="label">Художественный музей</span>
-      </div>
-
-      <div class="gallery-item g9" role="button" tabindex="0"
-        data-cat="museums" data-title="Музей чувашской вышивки"
-        data-desc="Уникальные вышитые панно и традиционные узоры.">
-        <span class="label">Музей вышивки</span>
-      </div>
-
-      <div class="gallery-item g10" role="button" tabindex="0"
-        data-cat="museums" data-title="Музей Михаила Сеспеля"
-        data-desc="Жизнь и творчество основоположника чувашской поэзии.">
-        <span class="label">Музей Сеспеля</span>
-      </div>
+      <div class="gallery-item g1" role="button" tabindex="0" data-cat="arch" data-title="Монумент Матери-Покровительницы" data-desc="46-метровая статуя на берегу залива — символ города."><span class="label">Мать-Покровительница</span></div>
+      <div class="gallery-item g2" role="button" tabindex="0" data-cat="nature" data-title="Чебоксарский залив" data-desc="Искусственный водоём в центре города, любимое место прогулок."><span class="label">Чебоксарский залив</span></div>
+      <div class="gallery-item g3" role="button" tabindex="0" data-cat="arch" data-title="Бульвар купца Ефремова" data-desc="Пешеходная улица с купеческими особняками XIX века."><span class="label">Бульвар Ефремова</span></div>
+      <div class="gallery-item g4" role="button" tabindex="0" data-cat="people" data-title="Праздник Акатуй" data-desc="Чувашский праздник плуга, который отмечают летом."><span class="label">Акатуй</span></div>
+      <div class="gallery-item g5" role="button" tabindex="0" data-cat="nature" data-title="Московская набережная" data-desc="Многокилометровая набережная вдоль Волги."><span class="label">Московская набережная</span></div>
+      <div class="gallery-item g6" role="button" tabindex="0" data-cat="arch" data-title="Введенский собор" data-desc="Старейшее здание Чебоксар, построенное в XVII веке."><span class="label">Введенский собор</span></div>
+      <div class="gallery-item g7" role="button" tabindex="0" data-cat="museums" data-title="Музей В. И. Чапаева" data-desc="Экспозиция о жизни и деятельности легендарного начдива."><span class="label">Музей Чапаева</span></div>
+      <div class="gallery-item g8" role="button" tabindex="0" data-cat="museums" data-title="Чувашский художественный музей" data-desc="Крупнейший культурный центр республики."><span class="label">Художественный музей</span></div>
+      <div class="gallery-item g9" role="button" tabindex="0" data-cat="museums" data-title="Музей чувашской вышивки" data-desc="Уникальные вышитые панно и традиционные узоры."><span class="label">Музей вышивки</span></div>
+      <div class="gallery-item g10" role="button" tabindex="0" data-cat="museums" data-title="Музей Михаила Сеспеля" data-desc="Жизнь и творчество основоположника чувашской поэзии."><span class="label">Музей Сеспеля</span></div>
     </div>
   </section>
 
@@ -290,27 +215,11 @@
   <section id="parks" class="fade-in">
     <h2 class="section-title">Парки и места отдыха</h2>
     <p class="section-sub">Где погулять, отдохнуть и насладиться природой.</p>
-
     <div class="parks-grid">
-      <div class="park-card">
-        <h4>🌳 Парк «Лакреевский лес»</h4>
-        <p>Центральный парк с аттракционами, верёвочным городком и ручными белками. Отличное место для семейного отдыха.</p>
-      </div>
-
-      <div class="park-card">
-        <h4>🎡 Парк «Амазония»</h4>
-        <p>Большой этнокомплекс с колесом обозрения, аквазоной и множеством развлечений.</p>
-      </div>
-
-      <div class="park-card">
-        <h4>🕊️ Мемориальный парк Победы</h4>
-        <p>Самая высокая точка города с панорамным видом на Волгу. Музей военной техники под открытым небом и Вечный огонь.</p>
-      </div>
-
-      <div class="park-card">
-        <h4>🗿 Этнопарк «Сувар»</h4>
-        <p>Музей под открытым небом в Заволжье. Более 100 деревянных скульптур о чувашской мифологии.</p>
-      </div>
+      <div class="park-card"><h4>🌳 Парк «Лакреевский лес»</h4><p>Центральный парк с аттракционами, верёвочным городком и ручными белками. Отличное место для семейного отдыха.</p></div>
+      <div class="park-card"><h4>🎡 Парк «Амазония»</h4><p>Большой этнокомплекс с колесом обозрения, аквазоной и множеством развлечений.</p></div>
+      <div class="park-card"><h4>🕊️ Мемориальный парк Победы</h4><p>Самая высокая точка города с панорамным видом на Волгу. Музей военной техники под открытым небом и Вечный огонь.</p></div>
+      <div class="park-card"><h4>🗿 Этнопарк «Сувар»</h4><p>Музей под открытым небом в Заволжье. Более 100 деревянных скульптур о чувашской мифологии.</p></div>
     </div>
   </section>
 
@@ -328,24 +237,11 @@
   <section id="culture" class="fade-in">
     <h2 class="section-title">Культура Чувашии</h2>
     <p class="section-sub">Традиции, праздники и язык — то, что делает город особенным.</p>
-
     <div class="culture-grid">
-      <div class="culture-card">
-        <h3>🎉 Акатуй</h3>
-        <p>Праздник плуга, отмечаемый летом. Символизирует окончание весенне-полевых работ.</p>
-      </div>
-
-      <div class="culture-card">
-        <h3>🍲 Кухня</h3>
-        <p>Шурпе — наваристый суп с мясом. Хуплу — пирог с мясом и картофелем. И чувашское пиво — часть национальной традиции.</p>
-      </div>
-
-      <div class="culture-card">
-        <h3>🧵 Вышивка</h3>
-        <p>Чувашская вышивка — объект нематериального культурного наследия ЮНЕСКО. Узоры служили оберегами.</p>
-      </div>
+      <div class="culture-card"><h3>🎉 Акатуй</h3><p>Праздник плуга, отмечаемый летом. Символизирует окончание весенне-полевых работ.</p></div>
+      <div class="culture-card"><h3>🍲 Кухня</h3><p>Шурпе — наваристый суп с мясом. Хуплу — пирог с мясом и картофелем. И чувашское пиво — часть национальной традиции.</p></div>
+      <div class="culture-card"><h3>🧵 Вышивка</h3><p>Чувашская вышивка — объект нематериального культурного наследия ЮНЕСКО. Узоры служили оберегами.</p></div>
     </div>
-
     <div class="phrase-box">
       <h3>🗣️ Полезные фразы на чувашском</h3>
       <div class="phrase"><span class="cv">Ыра кун!</span><span class="ru">Добрый день!</span></div>
@@ -364,14 +260,12 @@
       к Пасхе, даты точные; у сезонных обрядов — ориентировочные
       (помечены ≈).
     </p>
-
     <div class="live-calendar-wrapper">
       <div class="next-holiday-title" id="nextHolidayName">Загрузка...</div>
       <div class="next-holiday-date" id="nextHolidayDate"></div>
       <div class="next-holiday-desc" id="nextHolidayDesc"></div>
       <div class="countdown" id="nextHolidayCountdown"></div>
     </div>
-
     <h3 class="calendar-list-title">Все праздники года</h3>
     <div class="holiday-list" id="holidayList"></div>
   </section>
@@ -380,28 +274,14 @@
   <section id="about" class="fade-in">
     <h2 class="section-title">Мой город в цифрах</h2>
     <p class="section-sub">Несколько фактов, которые говорят сами за себя.</p>
-
     <div class="facts">
-      <div class="fact">
-        <div class="num" id="cityYears">557+</div>
-        <div class="txt">лет городу (основан в 1469 году)</div>
-      </div>
-      <div class="fact">
-        <div class="num">507K</div>
-        <div class="txt">жителей — почти половина Чувашии</div>
-      </div>
-      <div class="fact">
-        <div class="num">320 м</div>
-        <div class="txt">самый длинный световой мост в России</div>
-      </div>
-      <div class="fact">
-        <div class="num">46 м</div>
-        <div class="txt">высота Монумента Матери-Покровительницы</div>
-      </div>
+      <div class="fact"><div class="num" id="cityYears">557+</div><div class="txt">лет городу (основан в 1469 году)</div></div>
+      <div class="fact"><div class="num">507K</div><div class="txt">жителей — почти половина Чувашии</div></div>
+      <div class="fact"><div class="num">320 м</div><div class="txt">самый длинный световой мост в России</div></div>
+      <div class="fact"><div class="num">46 м</div><div class="txt">высота Монумента Матери-Покровительницы</div></div>
     </div>
   </section>
 
-  <!-- КНОПКА НАВЕРХ -->
   <button class="to-top" id="toTop" type="button" aria-label="Наверх">↑</button>
 
   <!-- ПОДВАЛ -->
@@ -409,12 +289,8 @@
     <div class="logo">🌊 ЧЕБОКСАРЫ</div>
     <p>Сайт-путеводитель по столице Чувашской Республики</p>
     <div class="footer-links">
-      <a href="#route">Маршрут</a>
-      <a href="#places-map">Карта</a>
-      <a href="#gallery">Галерея</a>
-      <a href="#culture">Культура</a>
-      <a href="#events">Календарь</a>
-      <a href="#about">О городе</a>
+      <a href="#route">Маршрут</a><a href="#places-map">Карта</a><a href="#gallery">Галерея</a>
+      <a href="#culture">Культура</a><a href="#events">Календарь</a><a href="#about">О городе</a>
     </div>
     <p style="margin-top:16px;font-size:.85rem;opacity:.7;">
       Сделано с любовью к городу на Волге · 2026
@@ -425,4 +301,4 @@
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
-  </html>
+</html>
