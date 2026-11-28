@@ -116,434 +116,244 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== АУДИОГИД =====
+  // ===== НАСТРОЙКИ ДОСТУПНОСТИ =====
 
-  const audioDaySelect = document.getElementById('audioDaySelect');
-  const audioRateSelect = document.getElementById('audioRateSelect');
-  const audioPlayBtn = document.getElementById('audioPlayBtn');
-  const audioPauseBtn = document.getElementById('audioPauseBtn');
-  const audioResumeBtn = document.getElementById('audioResumeBtn');
-  const audioStopBtn = document.getElementById('audioStopBtn');
-  const audioDayName = document.getElementById('audioDayName');
-  const audioStateText = document.getElementById('audioStateText');
+  const accessibilityToggle = document.getElementById(
+    'accessibilityToggle'
+  );
 
-  const speechSupported =
-    'speechSynthesis' in window &&
-    'SpeechSynthesisUtterance' in window;
+  const accessibilityPanel = document.getElementById(
+    'accessibilityPanel'
+  );
 
-  let audioSession = null;
-  let isPlaying = false;
-  let isPaused = false;
-  let audioStartRequest = 0;
+  const accessibilityClose = document.getElementById(
+    'accessibilityClose'
+  );
 
-  function setAudioState(message) {
-    if (audioStateText) {
-      audioStateText.textContent = message;
-    }
-  }
+  const accessibilityReset = document.getElementById(
+    'accessibilityReset'
+  );
 
-  function setAudioButtons() {
-    if (!audioPlayBtn) return;
+  const accessibilityControls = {
+    master: document.getElementById('accessibilityMaster'),
+    largeText: document.getElementById('accessibilityLargeText'),
+    contrast: document.getElementById('accessibilityContrast'),
+    controls: document.getElementById('accessibilityControls'),
+    motion: document.getElementById('accessibilityMotion')
+  };
 
-    const dayChosen = !!(
-      audioDaySelect &&
-      audioDaySelect.value !== ''
-    );
+  const accessibilityClassNames = {
+    largeText: 'accessibility-large-text',
+    contrast: 'accessibility-high-contrast',
+    controls: 'accessibility-large-controls',
+    motion: 'accessibility-reduced-motion'
+  };
 
-    if (audioPlayBtn) {
-      audioPlayBtn.disabled =
-        !speechSupported || !dayChosen || isPlaying;
-    }
+  const accessibilityStorageKey = 'accessibilitySettings';
 
-    if (audioPauseBtn) {
-      audioPauseBtn.disabled =
-        !speechSupported || !isPlaying || isPaused;
-    }
-
-    if (audioResumeBtn) {
-      audioResumeBtn.disabled =
-        !speechSupported || !isPaused;
-    }
-
-    if (audioStopBtn) {
-      audioStopBtn.disabled =
-        !speechSupported || (!isPlaying && !isPaused);
-    }
-  }
-
-  function stripForSpeech(value) {
-    return String(value || '')
-      .replace(/\([^)]*\)/g, '')
-      .replace(/\[[^\]]*\]/g, '')
-      .replace(
-        /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu,
-        ''
-      )
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function pickRussianVoice() {
-    if (!speechSupported) return null;
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const russianVoices = voices.filter(voice => {
-      return (
-        voice.lang &&
-        voice.lang.toLowerCase().startsWith('ru')
+  function getAccessibilitySettings() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(accessibilityStorageKey) || '{}'
       );
-    });
 
-    if (!russianVoices.length) return null;
-
-    return (
-      russianVoices.find(voice =>
-        /google/i.test(voice.name)
-      ) ||
-      russianVoices.find(voice =>
-        /milena|elena|alyona|alena|yuri|alexander|katya|tatyana/i.test(
-          voice.name
-        )
-      ) ||
-      russianVoices.find(voice => voice.localService) ||
-      russianVoices[0]
-    );
-  }
-
-  function buildDaySpeech(dayNumber) {
-    const card = document.getElementById(
-      'day-' + dayNumber
-    );
-
-    if (!card) return null;
-
-    const titleElement = card.querySelector('h3');
-
-    if (!titleElement) return null;
-
-    const title = stripForSpeech(
-      titleElement.textContent.replace(/📅/g, '')
-    );
-
-    const items = Array.from(
-      card.querySelectorAll('li')
-    )
-      .map(item => stripForSpeech(item.textContent))
-      .filter(Boolean);
-
-    if (!items.length) return null;
-
-    return {
-      title,
-      sentences: [
-        title + '.',
-        ...items.map(item => item + '.')
-      ]
-    };
-  }
-
-  function finishAudio(message) {
-    audioSession = null;
-    isPlaying = false;
-    isPaused = false;
-
-    setAudioButtons();
-    setAudioState(message);
-  }
-
-  function speakChunk(session) {
-    if (!speechSupported) return;
-
-    if (!session || audioSession !== session) return;
-
-    if (session.paused) return;
-
-    if (session.index >= session.sentences.length) {
-      finishAudio('Озвучка завершена');
-      return;
-    }
-
-    const voice = pickRussianVoice();
-
-    if (!voice) {
-      finishAudio('Русский голос недоступен');
-      return;
-    }
-
-    const sentence = session.sentences[session.index];
-    const startPosition = session.charIndex || 0;
-
-    const remainingText = sentence.slice(startPosition);
-
-    if (!remainingText) {
-      session.index += 1;
-      session.charIndex = 0;
-      speakChunk(session);
-      return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(
-      remainingText
-    );
-
-    utterance.lang = 'ru-RU';
-    utterance.voice = voice;
-
-    utterance.rate = audioRateSelect
-      ? Number(audioRateSelect.value) || 0.95
-      : 0.95;
-
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
-    utterance.onboundary = event => {
-      if (audioSession !== session || session.paused) {
-        return;
-      }
-
-      if (typeof event.charIndex === 'number') {
-        session.charIndex =
-          startPosition + event.charIndex;
-      }
-    };
-
-    utterance.onend = () => {
-      if (audioSession !== session || session.paused) {
-        return;
-      }
-
-      session.index += 1;
-      session.charIndex = 0;
-
-      speakChunk(session);
-    };
-
-    utterance.onerror = event => {
-      if (audioSession !== session || session.paused) {
-        return;
-      }
-
-      if (
-        event.error === 'canceled' ||
-        event.error === 'interrupted'
-      ) {
-        return;
-      }
-
-      finishAudio('Ошибка воспроизведения речи');
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function stopCurrentAudio() {
-    audioStartRequest++;
-
-    if (speechSupported) {
-      window.speechSynthesis.cancel();
-    }
-
-    audioSession = null;
-    isPlaying = false;
-    isPaused = false;
-
-    setAudioButtons();
-  }
-
-  function startAudioWhenVoiceReady(session, attempt) {
-    if (audioSession !== session) return;
-
-    const voice = pickRussianVoice();
-
-    if (voice) {
-      setAudioState('Озвучивается: ' + session.title);
-      speakChunk(session);
-      return;
-    }
-
-    if (attempt < 10) {
-      window.setTimeout(() => {
-        startAudioWhenVoiceReady(
-          session,
-          attempt + 1
-        );
-      }, 300);
-
-      return;
-    }
-
-    finishAudio('Русский голос не найден в браузере');
-  }
-
-  if (audioDaySelect) {
-    audioDaySelect.addEventListener('change', () => {
-      stopCurrentAudio();
-
-      const day = audioDaySelect.value;
-
-      if (!day) {
-        if (audioDayName) {
-          audioDayName.textContent = 'День не выбран';
-        }
-
-        setAudioState('Готово к воспроизведению');
-        return;
-      }
-
-      const speech = buildDaySpeech(Number(day));
-
-      if (audioDayName) {
-        audioDayName.textContent = speech
-          ? speech.title
-          : 'День ' + day;
-      }
-
-      setAudioState('Готово к воспроизведению');
-      setAudioButtons();
-    });
-  }
-
-  if (audioPlayBtn) {
-    audioPlayBtn.addEventListener('click', () => {
-      if (!speechSupported || !audioDaySelect) return;
-
-      const day = audioDaySelect.value;
-
-      if (!day) {
-        setAudioState('Сначала выберите день маршрута');
-        return;
-      }
-
-      const speech = buildDaySpeech(Number(day));
-
-      if (!speech) {
-        setAudioState('Не удалось прочитать маршрут');
-        return;
-      }
-
-      stopCurrentAudio();
-
-      const session = {
-        title: speech.title,
-        sentences: speech.sentences,
-        index: 0,
-        charIndex: 0,
-        paused: false
+      return {
+        largeText: Boolean(saved.largeText),
+        contrast: Boolean(saved.contrast),
+        controls: Boolean(saved.controls),
+        motion: Boolean(saved.motion)
       };
 
-      audioSession = session;
-      isPlaying = true;
-      isPaused = false;
-
-      setAudioButtons();
-      setAudioState('Подготовка озвучки...');
-
-      startAudioWhenVoiceReady(session, 0);
-    });
+    } catch (error) {
+      return {
+        largeText: false,
+        contrast: false,
+        controls: false,
+        motion: false
+      };
+    }
   }
 
-  if (audioPauseBtn) {
-    audioPauseBtn.addEventListener('click', () => {
-      if (
-        !speechSupported ||
-        !audioSession ||
-        !isPlaying ||
-        isPaused
-      ) {
-        return;
-      }
-
-      audioSession.paused = true;
-      isPaused = true;
-
-      window.speechSynthesis.cancel();
-
-      setAudioButtons();
-      setAudioState('Пауза');
-    });
-  }
-
-  if (audioResumeBtn) {
-    audioResumeBtn.addEventListener('click', () => {
-      if (
-        !speechSupported ||
-        !audioSession ||
-        !isPaused
-      ) {
-        return;
-      }
-
-      audioSession.paused = false;
-      isPaused = false;
-
-      setAudioButtons();
-      setAudioState(
-        'Озвучивается: ' + audioSession.title
+  function saveAccessibilitySettings(settings) {
+    try {
+      localStorage.setItem(
+        accessibilityStorageKey,
+        JSON.stringify(settings)
       );
 
-      window.setTimeout(() => {
-        if (
-          audioSession &&
-          !audioSession.paused
-        ) {
-          speakChunk(audioSession);
-        }
-      }, 100);
-    });
+    } catch (error) {
+      console.warn(
+        'Не удалось сохранить настройки доступности:',
+        error
+      );
+    }
   }
 
-  if (audioStopBtn) {
-    audioStopBtn.addEventListener('click', () => {
-      stopCurrentAudio();
-      setAudioState('Воспроизведение остановлено');
-    });
-  }
+  function applyAccessibilitySettings(settings) {
+    Object.keys(accessibilityClassNames).forEach(key => {
+      document.documentElement.classList.toggle(
+        accessibilityClassNames[key],
+        Boolean(settings[key])
+      );
 
-  if (audioRateSelect) {
-    audioRateSelect.addEventListener('change', () => {
-      if (
-        !speechSupported ||
-        !audioSession ||
-        !isPlaying ||
-        isPaused
-      ) {
-        return;
+      if (accessibilityControls[key]) {
+        accessibilityControls[key].checked =
+          Boolean(settings[key]);
       }
+    });
 
-      const session = audioSession;
+    const allEnabled = Object.keys(accessibilityClassNames)
+      .every(key => Boolean(settings[key]));
 
-      // Сначала останавливаем текущую фразу,
-      // сохраняя позицию последнего события onboundary.
+    const anyEnabled = Object.keys(accessibilityClassNames)
+      .some(key => Boolean(settings[key]));
 
-      session.paused = true;
-      isPaused = true;
+    if (accessibilityControls.master) {
+      accessibilityControls.master.checked = allEnabled;
 
-      window.speechSynthesis.cancel();
+      accessibilityControls.master.indeterminate =
+        anyEnabled && !allEnabled;
+    }
+  }
 
-      window.setTimeout(() => {
-        if (audioSession !== session) return;
+  function readAccessibilitySettings() {
+    return {
+      largeText: accessibilityControls.largeText
+        ? accessibilityControls.largeText.checked
+        : false,
 
-        session.paused = false;
-        isPaused = false;
+      contrast: accessibilityControls.contrast
+        ? accessibilityControls.contrast.checked
+        : false,
 
-        setAudioButtons();
-        setAudioState(
-          'Озвучивается: ' + session.title
+      controls: accessibilityControls.controls
+        ? accessibilityControls.controls.checked
+        : false,
+
+      motion: accessibilityControls.motion
+        ? accessibilityControls.motion.checked
+        : false
+    };
+  }
+
+  function updateAccessibilitySettings() {
+    const settings = readAccessibilitySettings();
+
+    applyAccessibilitySettings(settings);
+    saveAccessibilitySettings(settings);
+  }
+
+  function closeAccessibilityPanel() {
+    if (!accessibilityPanel || !accessibilityToggle) {
+      return;
+    }
+
+    accessibilityPanel.hidden = true;
+
+    accessibilityToggle.setAttribute(
+      'aria-expanded',
+      'false'
+    );
+
+    accessibilityToggle.focus();
+  }
+
+  if (accessibilityToggle && accessibilityPanel) {
+    applyAccessibilitySettings(
+      getAccessibilitySettings()
+    );
+
+    accessibilityToggle.addEventListener('click', () => {
+      const willOpen = accessibilityPanel.hidden;
+
+      accessibilityPanel.hidden = !willOpen;
+
+      accessibilityToggle.setAttribute(
+        'aria-expanded',
+        String(willOpen)
+      );
+
+      if (willOpen && accessibilityClose) {
+        accessibilityClose.focus();
+      }
+    });
+
+    if (accessibilityClose) {
+      accessibilityClose.addEventListener(
+        'click',
+        closeAccessibilityPanel
+      );
+    }
+
+    if (accessibilityReset) {
+      accessibilityReset.addEventListener('click', () => {
+        const defaults = {
+          largeText: false,
+          contrast: false,
+          controls: false,
+          motion: false
+        };
+
+        applyAccessibilitySettings(defaults);
+        saveAccessibilitySettings(defaults);
+      });
+    }
+
+    Object.keys(accessibilityClassNames).forEach(key => {
+      const control = accessibilityControls[key];
+
+      if (control) {
+        control.addEventListener(
+          'change',
+          updateAccessibilitySettings
         );
+      }
+    });
 
-        speakChunk(session);
-      }, 120);
+    if (accessibilityControls.master) {
+      accessibilityControls.master.addEventListener(
+        'change',
+        () => {
+          const enabled =
+            accessibilityControls.master.checked;
+
+          const settings = {
+            largeText: enabled,
+            contrast: enabled,
+            controls: enabled,
+            motion: enabled
+          };
+
+          applyAccessibilitySettings(settings);
+          saveAccessibilitySettings(settings);
+        }
+      );
+    }
+
+    document.addEventListener('keydown', event => {
+      if (
+        event.key === 'Escape' &&
+        !accessibilityPanel.hidden
+      ) {
+        closeAccessibilityPanel();
+      }
+    });
+
+    document.addEventListener('click', event => {
+      if (
+        !accessibilityPanel.hidden &&
+        !accessibilityPanel.contains(event.target) &&
+        !accessibilityToggle.contains(event.target)
+      ) {
+        accessibilityPanel.hidden = true;
+
+        accessibilityToggle.setAttribute(
+          'aria-expanded',
+          'false'
+        );
+      }
     });
   }
-
-  if (!speechSupported) {
-    setAudioState(
-      'Этот браузер не поддерживает озвучивание'
-    );
-  }
-
-  setAudioButtons();
 
   // ===== КАРТА =====
 
@@ -633,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           const meta = document.createElement('div');
           meta.className = 'map-popup-meta';
+
           meta.textContent =
             (place.address || '') +
             ' · День ' +
@@ -676,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
             zoom: 14.5,
             duration: 500
           });
+
         } else {
           map.fitBounds(bounds, {
             padding: {
@@ -1303,6 +1115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const when = document.createElement('p');
       when.className = 'date';
+
       when.textContent =
         formatHolidayPeriod(occurrence);
 
@@ -1355,6 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
       window.setTimeout(() => {
         try {
           renderFolkCalendar();
+
         } catch (error) {
           console.warn(
             'Ошибка обновления календаря:',
