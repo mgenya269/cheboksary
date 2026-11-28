@@ -1390,3 +1390,37 @@ html.accessibility-reduced-motion *::after {
     right: 10px;
   }
 }
+
+/* Кнопка применения настроек доступности */
+
+.accessibility-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.accessibility-panel-actions button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 11px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accessibility-panel-actions .accessibility-apply {
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--accent);
+}
+
+.accessibility-panel-actions .accessibility-apply:hover {
+  filter: brightness(1.12);
+}
+
+.accessibility-panel-actions .accessibility-apply.applied {
+  background: #287c70;
+  border-color: #287c70;
+  color: #fff;
+}
