@@ -118,21 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== НАСТРОЙКИ ДОСТУПНОСТИ =====
 
-  const accessibilityToggle = document.getElementById(
-    'accessibilityToggle'
-  );
-
-  const accessibilityPanel = document.getElementById(
-    'accessibilityPanel'
-  );
-
-  const accessibilityClose = document.getElementById(
-    'accessibilityClose'
-  );
-
-  const accessibilityReset = document.getElementById(
-    'accessibilityReset'
-  );
+  const accessibilityToggle = document.getElementById('accessibilityToggle');
+  const accessibilityPanel = document.getElementById('accessibilityPanel');
+  const accessibilityClose = document.getElementById('accessibilityClose');
+  const accessibilityReset = document.getElementById('accessibilityReset');
+  const accessibilityApply = document.getElementById('accessibilityApply');
 
   const accessibilityControls = {
     master: document.getElementById('accessibilityMaster'),
@@ -151,6 +141,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const accessibilityStorageKey = 'accessibilitySettings';
 
+  const defaultAccessibilitySettings = {
+    largeText: false,
+    contrast: false,
+    controls: false,
+    motion: false
+  };
+
+  let draftAccessibilitySettings = {
+    ...defaultAccessibilitySettings
+  };
+
   function getAccessibilitySettings() {
     try {
       const saved = JSON.parse(
@@ -163,14 +164,8 @@ document.addEventListener('DOMContentLoaded', () => {
         controls: Boolean(saved.controls),
         motion: Boolean(saved.motion)
       };
-
     } catch (error) {
-      return {
-        largeText: false,
-        contrast: false,
-        controls: false,
-        motion: false
-      };
+      return { ...defaultAccessibilitySettings };
     }
   }
 
@@ -180,22 +175,24 @@ document.addEventListener('DOMContentLoaded', () => {
         accessibilityStorageKey,
         JSON.stringify(settings)
       );
-
     } catch (error) {
-      console.warn(
-        'Не удалось сохранить настройки доступности:',
-        error
-      );
+      console.warn('Не удалось сохранить настройки:', error);
     }
   }
 
+  // Применение настроек непосредственно к сайту
   function applyAccessibilitySettings(settings) {
     Object.keys(accessibilityClassNames).forEach(key => {
       document.documentElement.classList.toggle(
         accessibilityClassNames[key],
         Boolean(settings[key])
       );
+    });
+  }
 
+  // Обновление галочек в панели
+  function updateAccessibilityCheckboxes(settings) {
+    Object.keys(accessibilityClassNames).forEach(key => {
       if (accessibilityControls[key]) {
         accessibilityControls[key].checked =
           Boolean(settings[key]);
@@ -210,59 +207,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (accessibilityControls.master) {
       accessibilityControls.master.checked = allEnabled;
-
       accessibilityControls.master.indeterminate =
         anyEnabled && !allEnabled;
     }
   }
 
+  // Чтение выбранных пользователем настроек
   function readAccessibilitySettings() {
     return {
-      largeText: accessibilityControls.largeText
-        ? accessibilityControls.largeText.checked
-        : false,
-
-      contrast: accessibilityControls.contrast
-        ? accessibilityControls.contrast.checked
-        : false,
-
-      controls: accessibilityControls.controls
-        ? accessibilityControls.controls.checked
-        : false,
-
-      motion: accessibilityControls.motion
-        ? accessibilityControls.motion.checked
-        : false
+      largeText: accessibilityControls.largeText.checked,
+      contrast: accessibilityControls.contrast.checked,
+      controls: accessibilityControls.controls.checked,
+      motion: accessibilityControls.motion.checked
     };
   }
 
-  function updateAccessibilitySettings() {
-    const settings = readAccessibilitySettings();
+  // Обновление временного выбора
+  function updateDraftSettings() {
+    draftAccessibilitySettings = readAccessibilitySettings();
 
-    applyAccessibilitySettings(settings);
-    saveAccessibilitySettings(settings);
+    updateAccessibilityCheckboxes(draftAccessibilitySettings);
+
+    if (accessibilityApply) {
+      accessibilityApply.textContent = 'Применить';
+      accessibilityApply.classList.remove('applied');
+    }
   }
 
+  // Загрузка сохранённых настроек
+  function loadAccessibilitySettings() {
+    const savedSettings = getAccessibilitySettings();
+
+    draftAccessibilitySettings = { ...savedSettings };
+
+    updateAccessibilityCheckboxes(savedSettings);
+    applyAccessibilitySettings(savedSettings);
+  }
+
+  // Кнопка закрытия
   function closeAccessibilityPanel() {
-    if (!accessibilityPanel || !accessibilityToggle) {
-      return;
-    }
+    if (!accessibilityPanel) return;
 
     accessibilityPanel.hidden = true;
 
-    accessibilityToggle.setAttribute(
-      'aria-expanded',
-      'false'
-    );
-
-    accessibilityToggle.focus();
+    if (accessibilityToggle) {
+      accessibilityToggle.setAttribute('aria-expanded', 'false');
+      accessibilityToggle.focus();
+    }
   }
 
   if (accessibilityToggle && accessibilityPanel) {
-    applyAccessibilitySettings(
-      getAccessibilitySettings()
-    );
 
+    loadAccessibilitySettings();
+
+    // Открытие панели
     accessibilityToggle.addEventListener('click', () => {
       const willOpen = accessibilityPanel.hidden;
 
@@ -273,10 +271,88 @@ document.addEventListener('DOMContentLoaded', () => {
         String(willOpen)
       );
 
-      if (willOpen && accessibilityClose) {
-        accessibilityClose.focus();
+      if (willOpen) {
+        // При открытии показываем уже сохранённые настройки
+        draftAccessibilitySettings = getAccessibilitySettings();
+
+        updateAccessibilityCheckboxes(
+          draftAccessibilitySettings
+        );
+
+        if (accessibilityClose) {
+          accessibilityClose.focus();
+        }
       }
     });
+
+    // Изменение отдельных параметров — пока только выбор
+    Object.keys(accessibilityClassNames).forEach(key => {
+      const control = accessibilityControls[key];
+
+      if (control) {
+        control.addEventListener('change', updateDraftSettings);
+      }
+    });
+
+    // Общая галочка
+    if (accessibilityControls.master) {
+      accessibilityControls.master.addEventListener('change', () => {
+        const enabled = accessibilityControls.master.checked;
+
+        draftAccessibilitySettings = {
+          largeText: enabled,
+          contrast: enabled,
+          controls: enabled,
+          motion: enabled
+        };
+
+        updateAccessibilityCheckboxes(
+          draftAccessibilitySettings
+        );
+
+        if (accessibilityApply) {
+          accessibilityApply.textContent = 'Применить';
+          accessibilityApply.classList.remove('applied');
+        }
+      });
+    }
+
+    // ГЛАВНАЯ КНОПКА — ПРИМЕНИТЬ
+    if (accessibilityApply) {
+      accessibilityApply.addEventListener('click', () => {
+        draftAccessibilitySettings = readAccessibilitySettings();
+
+        applyAccessibilitySettings(
+          draftAccessibilitySettings
+        );
+
+        saveAccessibilitySettings(
+          draftAccessibilitySettings
+        );
+
+        accessibilityApply.textContent = 'Применено ✓';
+        accessibilityApply.classList.add('applied');
+      });
+    }
+
+    // Сброс выбора. Для вступления изменений в силу
+    // после сброса нужно нажать «Применить».
+    if (accessibilityReset) {
+      accessibilityReset.addEventListener('click', () => {
+        draftAccessibilitySettings = {
+          ...defaultAccessibilitySettings
+        };
+
+        updateAccessibilityCheckboxes(
+          draftAccessibilitySettings
+        );
+
+        if (accessibilityApply) {
+          accessibilityApply.textContent = 'Применить';
+          accessibilityApply.classList.remove('applied');
+        }
+      });
+    }
 
     if (accessibilityClose) {
       accessibilityClose.addEventListener(
@@ -285,51 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-    if (accessibilityReset) {
-      accessibilityReset.addEventListener('click', () => {
-        const defaults = {
-          largeText: false,
-          contrast: false,
-          controls: false,
-          motion: false
-        };
-
-        applyAccessibilitySettings(defaults);
-        saveAccessibilitySettings(defaults);
-      });
-    }
-
-    Object.keys(accessibilityClassNames).forEach(key => {
-      const control = accessibilityControls[key];
-
-      if (control) {
-        control.addEventListener(
-          'change',
-          updateAccessibilitySettings
-        );
-      }
-    });
-
-    if (accessibilityControls.master) {
-      accessibilityControls.master.addEventListener(
-        'change',
-        () => {
-          const enabled =
-            accessibilityControls.master.checked;
-
-          const settings = {
-            largeText: enabled,
-            contrast: enabled,
-            controls: enabled,
-            motion: enabled
-          };
-
-          applyAccessibilitySettings(settings);
-          saveAccessibilitySettings(settings);
-        }
-      );
-    }
-
+    // Закрытие по Escape
     document.addEventListener('keydown', event => {
       if (
         event.key === 'Escape' &&
@@ -339,6 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Закрытие при нажатии за пределами панели
     document.addEventListener('click', event => {
       if (
         !accessibilityPanel.hidden &&
@@ -354,6 +387,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // ===== КОНЕЦ НАСТРОЕК ДОСТУПНОСТИ =====
 
   // ===== КАРТА =====
 
