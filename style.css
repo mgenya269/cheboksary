@@ -244,7 +244,45 @@ footer a { color: #f0c879; text-decoration: none; }
   .map-toolbar select { width: 100%; }
 }
 @media (min-width: 801px) { .menu-toggle { display: none; } }
+/* АФИША */
+.afisha-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.afisha-card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: 0 8px 28px rgba(26,48,61,.055); border: 1px solid var(--border); border-left: 5px solid var(--accent); transition: .3s; }
+.afisha-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(26,48,61,.11); }
+.afisha-date { font-size: .85rem; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+.afisha-card h4 { margin-bottom: 8px; color: var(--text); font-size: 1.1rem; }
+.afisha-place { font-size: .85rem; color: var(--gray); margin-bottom: 8px; }
+.afisha-card p { font-size: .92rem; color: var(--gray); margin-bottom: 12px; }
+.afisha-type { display: inline-block; font-size: .75rem; padding: 4px 10px; border-radius: 10px; background: var(--border); color: var(--gray); }
 
+/* ИСТОРИЯ */
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 2px; }
+.timeline-item { position: relative; margin-bottom: 28px; }
+.timeline-item::before { content: ''; position: absolute; left: -27px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
+.timeline-year { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+.timeline-content h4 { margin-bottom: 4px; color: var(--text); }
+.timeline-content p { color: var(--gray); font-size: .92rem; }
+
+/* ЧЕК-ЛИСТ */
+.checklist-wrapper { background: var(--card-bg); border-radius: 20px; padding: 32px; box-shadow: 0 8px 28px rgba(26,48,61,.055); border: 1px solid var(--border); }
+.checklist-progress { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 12px; }
+.checklist-progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 5px; transition: width .4s ease; }
+.checklist-status { font-size: .9rem; color: var(--gray); margin-bottom: 20px; }
+.checklist-list { display: grid; gap: 10px; margin-bottom: 20px; }
+.checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: .2s; background: var(--bg); }
+.checklist-item:hover { border-color: var(--accent); }
+.checklist-item.checked { background: rgba(40,124,112,.08); border-color: var(--accent); }
+.checklist-item input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.checklist-item span { font-size: .95rem; color: var(--text); }
+.checklist-item small { color: var(--gray); font-size: .8rem; }
+.checklist-achievement { font-size: .95rem; color: var(--text); padding: 12px 16px; background: rgba(240,200,121,.15); border-radius: 12px; border: 1px solid rgba(240,200,121,.4); }
+
+/* ГОРОД В ДЕТАЛЯХ */
+.details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.detail-card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: 0 8px 28px rgba(26,48,61,.055); border: 1px solid var(--border); border-left: 5px solid var(--yellow); transition: .3s; }
+.detail-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(26,48,61,.11); }
+.detail-card h4 { margin-bottom: 8px; color: var(--text); font-size: 1.05rem; }
+.detail-card p { color: var(--gray); font-size: .92rem; }
 /* ДОСТУПНОСТЬ */
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 78px; }
