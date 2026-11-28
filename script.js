@@ -512,7 +512,143 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cityYears) {
     cityYears.textContent = (new Date().getFullYear() - 1469) + '+';
   }
+// ===== АФИША =====
+const afishaGrid = document.getElementById('afishaGrid');
+const AFISHA = Array.isArray(SITE_DATA.afisha) ? SITE_DATA.afisha : [];
 
+if (afishaGrid) {
+  afishaGrid.innerHTML = '';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const twoWeeksLater = new Date(today);
+  twoWeeksLater.setDate(today.getDate() + 14);
+
+  const upcoming = AFISHA.filter(event => {
+    const eventDate = new Date(event.date);
+    eventDate.setHours(0, 0, 0, 0);
+    return eventDate >= today && eventDate <= twoWeeksLater;
+  });
+
+  if (!upcoming.length) {
+    afishaGrid.innerHTML = '<p>На ближайшие две недели событий пока нет.</p>';
+  } else {
+    upcoming.forEach(event => {
+      const date = new Date(event.date);
+      const dateStr = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      const card = document.createElement('div');
+      card.className = 'afisha-card';
+      card.innerHTML = `
+        <div class="afisha-date">${dateStr} · ${event.time}</div>
+        <h4>${event.title}</h4>
+        <div class="afisha-place">📍 ${event.place}</div>
+        <p>${event.desc}</p>
+        <span class="afisha-type">${event.type}</span>
+      `;
+      afishaGrid.appendChild(card);
+    });
+  }
+}
+
+// ===== ИСТОРИЯ =====
+const timeline = document.getElementById('timeline');
+const HISTORY = Array.isArray(SITE_DATA.history) ? SITE_DATA.history : [];
+
+if (timeline) {
+  timeline.innerHTML = '';
+  HISTORY.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'timeline-item';
+    el.innerHTML = `
+      <div class="timeline-year">${item.year}</div>
+      <div class="timeline-content">
+        <h4>${item.event}</h4>
+        <p>${item.desc}</p>
+      </div>
+    `;
+    timeline.appendChild(el);
+  });
+}
+
+// ===== ЧЕК-ЛИСТ =====
+const checklistList = document.getElementById('checklistList');
+const checklistProgressFill = document.getElementById('checklistProgressFill');
+const checklistStatus = document.getElementById('checklistStatus');
+const checklistAchievement = document.getElementById('checklistAchievement');
+const CHECKLIST = Array.isArray(SITE_DATA.checklist) ? SITE_DATA.checklist : [];
+const CHECKLIST_KEY = 'cheboksary_checklist';
+
+let checklistDone = [];
+try {
+  checklistDone = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '[]');
+} catch (e) { checklistDone = []; }
+
+function renderChecklist() {
+  if (!checklistList) return;
+  checklistList.innerHTML = '';
+  checklistDone = checklistDone.filter(id => CHECKLIST.some(item => item.id === id));
+
+  CHECKLIST.forEach(item => {
+    const checked = checklistDone.includes(item.id);
+    const label = document.createElement('label');
+    label.className = 'checklist-item' + (checked ? ' checked' : '');
+    label.innerHTML = `
+      <input type="checkbox" data-id="${item.id}" ${checked ? 'checked' : ''}>
+      <span>${item.text} <small>· День ${item.day}</small></span>
+    `;
+    checklistList.appendChild(label);
+  });
+
+  const total = CHECKLIST.length;
+  const done = checklistDone.length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+
+  if (checklistProgressFill) checklistProgressFill.style.width = percent + '%';
+  if (checklistStatus) checklistStatus.textContent = `${done} из ${total} выполнено (${percent}%)`;
+
+  if (checklistAchievement) {
+    if (done === total && total > 0) {
+      checklistAchievement.textContent = '🏆 Ты прошёл весь маршрут! Настоящий знаток Чебоксар!';
+    } else if (done >= 5) {
+      checklistAchievement.textContent = '🎉 Отлично! Ты уже многое успел. Осталось совсем немного!';
+    } else if (done >= 3) {
+      checklistAchievement.textContent = '👍 Хорошее начало! Продолжай в том же духе.';
+    } else {
+      checklistAchievement.textContent = '💡 Отмечай пункты — и в конце получишь достижение.';
+    }
+  }
+}
+
+if (checklistList) {
+  checklistList.addEventListener('change', event => {
+    const checkbox = event.target.closest('input[type="checkbox"]');
+    if (!checkbox) return;
+    const id = checkbox.dataset.id;
+    if (checkbox.checked) {
+      if (!checklistDone.includes(id)) checklistDone.push(id);
+    } else {
+      checklistDone = checklistDone.filter(item => item !== id);
+    }
+    try {
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistDone));
+    } catch (e) {}
+    renderChecklist();
+  });
+  renderChecklist();
+}
+
+// ===== ГОРОД В ДЕТАЛЯХ =====
+const detailsGrid = document.getElementById('detailsGrid');
+const DETAILS = Array.isArray(SITE_DATA.details) ? SITE_DATA.details : [];
+
+if (detailsGrid) {
+  detailsGrid.innerHTML = '';
+  DETAILS.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'detail-card';
+    card.innerHTML = `<h4>${item.title}</h4><p>${item.text}</p>`;
+    detailsGrid.appendChild(card);
+  });
+}
   // ===== НАРОДНЫЙ КАЛЕНДАРЬ =====
   function getEasterDate(year) {
     const a = year % 4;
