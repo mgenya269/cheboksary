@@ -253,6 +253,43 @@ html.js-animations .fade-in.visible { opacity: 1; transform: translateY(0); }
 .holiday-info .date { color: var(--text); font-size: .88rem; margin-bottom: 4px; font-weight: 600; }
 .holiday-info .desc { color: var(--gray); font-size: .85rem; }
 
+/* ФАКТЫ (МОЙ ГОРОД В ЦИФРАХ) */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.fact {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  transition: 0.3s;
+  box-shadow: 0 7px 22px rgba(26, 48, 61, .045);
+}
+
+.fact:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 48, 61, .08);
+}
+
+.fact .num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #b9853e;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.fact .txt {
+  font-size: 0.9rem;
+  color: var(--gray);
+}
+
 /* ПОДВАЛ */
 footer { background: #172b3a; color: #d3dde0; padding: 48px 5%; text-align: center; }
 footer .logo { color: #f0c879; font-weight: 800; font-size: 1.2rem; margin-bottom: 12px; }
