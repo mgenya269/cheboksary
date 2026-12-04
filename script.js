@@ -523,11 +523,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const twoWeeksLater = new Date(today);
     twoWeeksLater.setDate(today.getDate() + 14);
 
-    const upcoming = AFISHA.filter(event => {
-      const eventDate = new Date(event.date);
-      eventDate.setHours(0, 0, 0, 0);
-      return eventDate >= today && eventDate <= twoWeeksLater;
-    });
+    const upcoming = AFISHA
+  .filter(event => {
+    const eventDate = new Date(event.date);
+    eventDate.setHours(0, 0, 0, 0);
+    return eventDate >= today && eventDate <= twoWeeksLater;
+  })
+  .sort((a, b) => {
+    const dateCompare = new Date(a.date) - new Date(b.date);
+    if (dateCompare !== 0) return dateCompare;
+    return (a.time || '').localeCompare(b.time || '');
+  });
 
     if (!upcoming.length) {
       afishaGrid.innerHTML = '<p>На ближайшие две недели событий пока нет.</p>';
