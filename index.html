@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Чебоксары — жемчужина Поволжья | Путеводитель на 7 дней</title>
-  <meta name="description" content="Путеводитель по Чебоксарам: маршрут на семь дней, достопримечательности, парки, музеи, где поесть, как добраться.">
+  <title>Чебоксары — жемчужина Поволжья | Твой личный путеводитель</title>
+  <meta name="description" content="Собери свой личный маршрут по Чебоксарам: выбирай места, сохраняй план на день и открывай новые места завтра.">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <div class="logo">🌊 ЧЕБОКСАРЫ</div>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню">☰</button>
     <ul id="navMenu">
-      <li><a href="#route" class="active">Маршрут</a></li>
+      <li><a href="#my-plan" class="active">Мой план</a></li>
       <li><a href="#places-map">Карта</a></li>
       <li><a href="#gallery">Галерея</a></li>
       <li><a href="#afisha">Афиша</a></li>
@@ -68,125 +68,39 @@
   <header class="hero">
     <h1>Чебоксары —<br><span>жемчужина Поволжья</span></h1>
     <p>
-      Столица Чувашии, где волжские просторы встречаются
-      с древней культурой. Залив, монумент Матери-Покровительницы,
-      музеи и национальная кухня — всё в одном городе.
+      Собери свой личный маршрут по городу. Выбирай места, сохраняй план на день,
+      открывай новые точки завтра.
     </p>
-    <a href="#route" class="btn">Составить маршрут →</a>
+    <a href="#my-plan" class="btn">Собрать свой план →</a>
   </header>
 
-  <!-- МАРШРУТ -->
-  <section id="route" class="fade-in">
-    <h2 class="section-title">Чебоксары за 7 дней</h2>
-    <p class="section-sub">
-      Семь дней, чтобы познакомиться с городом.
-      Под списком дня — переход к его точкам на карте.
-    </p>
-    <div class="days">
-      <div class="day-card" id="day-1">
-        <h3>📅 День 1 — Знакомство с городом</h3>
-        <ul>
-          <li>Прогулка по Чебоксарскому заливу</li>
-          <li>Фото у Монумента Матери-Покровительницы</li>
-          <li>Прогулка по Бульвару купца Ефремова</li>
-          <li>Обед в кафе на набережной</li>
-          <li>Вечерний световой мост</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="1">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-2">
-        <h3>📅 День 2 — История и музеи</h3>
-        <ul>
-          <li>Музей В. И. Чапаева</li>
-          <li>Чувашский национальный музей</li>
-          <li>Введенский собор (XVII век)</li>
-          <li>Обед в центре города</li>
-          <li>Прогулка по Красной площади</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="2">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-3">
-        <h3>📅 День 3 — Волга и набережная</h3>
-        <ul>
-          <li>Прогулка по Московской набережной</li>
-          <li>Прокат велосипедов или самокатов</li>
-          <li>Речная прогулка на кораблике (по погоде)</li>
-          <li>Обед с видом на Волгу</li>
-          <li>Закат на набережной</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="3">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-4">
-        <h3>📅 День 4 — Природа и парки</h3>
-        <ul>
-          <li>Парк «Лакреевский лес» (белки, аттракционы)</li>
-          <li>Этнокомплекс «Амазония» (колесо обозрения)</li>
-          <li>Обед в парке</li>
-          <li>Мемориальный парк Победы (панорама Волги)</li>
-          <li>Вечерний отдых</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="4">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-5">
-        <h3>📅 День 5 — Культура и искусство</h3>
-        <ul>
-          <li>Чувашский художественный музей</li>
-          <li>Музей чувашской вышивки</li>
-          <li>Музей Михаила Сеспеля</li>
-          <li>Обед в национальном кафе</li>
-          <li>Прогулка по вечернему центру</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="5">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-6">
-        <h3>📅 День 6 — Гастрономия и отдых</h3>
-        <ul>
-          <li>Дегустация блюд: шурпе, хуплу</li>
-          <li>Посещение Музея пива</li>
-          <li>Обед в национальном ресторане</li>
-          <li>Шоппинг (сувениры, вышивка)</li>
-          <li>Спокойный вечер в центре</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="6">Показать на карте</a>
-      </div>
-      <div class="day-card" id="day-7">
-        <h3>📅 День 7 — Заволжье и природа</h3>
-        <ul>
-          <li>Поездка в Заволжье (паром или мост)</li>
-          <li>Этнопарк «Сувар» (деревянные скульптуры)</li>
-          <li>Пикник на природе</li>
-          <li>Возвращение в город</li>
-          <li>Прощальный ужин</li>
-        </ul>
-        <a href="#places-map" class="map-link" data-day="7">Показать на карте</a>
-      </div>
+  <!-- МОЙ ПЛАН НА ДЕНЬ -->
+  <section id="my-plan" class="fade-in">
+    <h2 class="section-title">Мой план на день</h2>
+    <p class="section-sub">Выбери места, куда хочешь сходить сегодня. Сохрани план — завтра выберешь новые.</p>
+
+    <div class="plan-date-wrapper">
+      <div class="plan-date" id="planDate"></div>
     </div>
 
-    <!-- КАРТА -->
-    <section id="places-map" class="fade-in" style="padding-left:0;padding-right:0;max-width:none;">
-      <h2 class="section-title">Карта достопримечательностей</h2>
-      <p class="section-sub">
-        Отмеченные места из маршрута.
-        Выберите день, чтобы оставить на карте нужные точки.
-      </p>
-      <p class="map-legend">
-        📍 — прогулочные места · 🗿 — памятники ·
-        🏛️ — музеи · 🌳 — парки · ⛪ — храмы
-      </p>
-      <div class="map-toolbar">
-        <select id="mapDayFilter">
-          <option value="all">Все дни маршрута</option>
-          <option value="1">День 1 — Знакомство с городом</option>
-          <option value="2">День 2 — История и музеи</option>
-          <option value="3">День 3 — Волга и набережная</option>
-          <option value="4">День 4 — Природа и парки</option>
-          <option value="5">День 5 — Культура и искусство</option>
-          <option value="6">День 6 — Гастрономия и отдых</option>
-          <option value="7">День 7 — Заволжье и природа</option>
-        </select>
-      </div>
-      <div id="placesMap" aria-label="Интерактивная карта достопримечательностей Чебоксар"></div>
-    </section>
+    <div class="plan-grid" id="planGrid"></div>
+
+    <div class="plan-status" id="planStatus"></div>
+
+    <div class="plan-actions">
+      <button id="savePlanBtn" class="btn" style="background: var(--accent);">Сохранить план на сегодня</button>
+      <button id="editPlanBtn" class="btn" style="background: var(--gray);">Изменить план на сегодня</button>
+    </div>
+
+    <h3 class="calendar-list-title" style="margin-top: 40px;">История моих дней</h3>
+    <div class="plan-history" id="planHistoryList"></div>
+  </section>
+
+  <!-- КАРТА -->
+  <section id="places-map" class="fade-in">
+    <h2 class="section-title">Карта достопримечательностей</h2>
+    <p class="section-sub">Отмеченные места города. Нажмите на маркер, чтобы узнать подробнее.</p>
+    <div id="placesMap" aria-label="Интерактивная карта достопримечательностей Чебоксар"></div>
   </section>
 
   <!-- ГАЛЕРЕЯ -->
@@ -219,10 +133,10 @@
     <h2 class="section-title">Парки и места отдыха</h2>
     <p class="section-sub">Где погулять, отдохнуть и насладиться природой.</p>
     <div class="parks-grid">
-      <div class="park-card"><h4>🌳 Парк «Лакреевский лес»</h4><p>Центральный парк с аттракционами, верёвочным городком и ручными белками. Отличное место для семейного отдыха.</p></div>
-      <div class="park-card"><h4>🎡 Парк «Амазония»</h4><p>Большой этнокомплекс с колесом обозрения, аквазоной и множеством развлечений.</p></div>
-      <div class="park-card"><h4>🕊️ Мемориальный парк Победы</h4><p>Самая высокая точка города с панорамным видом на Волгу. Музей военной техники под открытым небом и Вечный огонь.</p></div>
-      <div class="park-card"><h4>🗿 Этнопарк «Сувар»</h4><p>Музей под открытым небом в Заволжье. Более 100 деревянных скульптур о чувашской мифологии.</p></div>
+      <div class="park-card"><h4>🌳 Парк «Лакреевский лес»</h4><p>Центральный парк с аттракционами, верёвочным городком и ручными белками.</p></div>
+      <div class="park-card"><h4>🎡 Парк «Амазония»</h4><p>Большой этнокомплекс с колесом обозрения и множеством развлечений.</p></div>
+      <div class="park-card"><h4>🕊️ Мемориальный парк Победы</h4><p>Самая высокая точка города с панорамным видом на Волгу.</p></div>
+      <div class="park-card"><h4>🗿 Этнопарк «Сувар»</h4><p>Музей под открытым небом в Заволжье с деревянными скульптурами.</p></div>
     </div>
   </section>
 
@@ -242,8 +156,8 @@
     <p class="section-sub">Традиции, праздники и язык — то, что делает город особенным.</p>
     <div class="culture-grid">
       <div class="culture-card"><h3>🎉 Акатуй</h3><p>Праздник плуга, отмечаемый летом. Символизирует окончание весенне-полевых работ.</p></div>
-      <div class="culture-card"><h3>🍲 Кухня</h3><p>Шурпе — наваристый суп с мясом. Хуплу — пирог с мясом и картофелем. И чувашское пиво — часть национальной традиции.</p></div>
-      <div class="culture-card"><h3>🧵 Вышивка</h3><p>Чувашская вышивка — объект нематериального культурного наследия ЮНЕСКО. Узоры служили оберегами.</p></div>
+      <div class="culture-card"><h3>🍲 Кухня</h3><p>Шурпе — наваристый суп с мясом. Хуплу — пирог с мясом и картофелем.</p></div>
+      <div class="culture-card"><h3>🧵 Вышивка</h3><p>Чувашская вышивка — объект нематериального культурного наследия ЮНЕСКО.</p></div>
     </div>
     <div class="phrase-box">
       <h3>🗣️ Полезные фразы на чувашском</h3>
@@ -287,33 +201,11 @@
     <div class="details-grid" id="detailsGrid"></div>
   </section>
 
-  <!-- МОЙ ПЛАН НА ДЕНЬ -->
-<section id="my-plan" class="fade-in">
-  <h2 class="section-title">Мой план на день</h2>
-  <p class="section-sub">Выбери до 5 мест для текущего дня. Как только выберешь 5 — день сохранится, и завтра откроется следующий.</p>
-  
-  <div class="plan-header">
-    <div class="plan-day">День <span id="currentPlanDay">1</span></div>
-    <div class="plan-progress"><span id="planProgressText">Выбрано: 0 из 5</span></div>
-  </div>
-
-  <div class="plan-grid" id="planGrid"></div>
-
-  <div class="plan-status" id="planStatus"></div>
-
-  <div class="plan-actions">
-    <button id="resetPlanBtn" class="btn" style="background: var(--gray);">Сбросить весь план</button>
-  </div>
-</section>
-
   <!-- НАРОДНЫЙ КАЛЕНДАРЬ -->
   <section id="events" class="fade-in">
     <h2 class="section-title">Народный календарь Чувашии</h2>
     <p class="section-sub">
-      Традиционные праздники и обряды. Даты пересчитываются
-      автоматически на каждый год: у праздников, привязанных
-      к Пасхе, даты точные; у сезонных обрядов — ориентировочные
-      (помечены ≈).
+      Традиционные праздники и обряды. Даты пересчитываются автоматически на каждый год.
     </p>
     <div class="live-calendar-wrapper">
       <div class="next-holiday-title" id="nextHolidayName">Загрузка...</div>
@@ -342,17 +234,14 @@
   <!-- ПОДВАЛ -->
   <footer>
     <div class="logo">🌊 ЧЕБОКСАРЫ</div>
-    <p>Сайт-путеводитель по столице Чувашской Республики</p>
+    <p>Твой личный путеводитель по столице Чувашской Республики</p>
     <div class="footer-links">
-      <a href="#route">Маршрут</a><a href="#places-map">Карта</a><a href="#gallery">Галерея</a>
+      <a href="#my-plan">Мой план</a><a href="#places-map">Карта</a><a href="#gallery">Галерея</a>
       <a href="#afisha">Афиша</a><a href="#history">История</a><a href="#checklist">Чек-лист</a>
       <a href="#culture">Культура</a><a href="#events">Календарь</a><a href="#about">О городе</a><a href="#details">Детали</a>
     </div>
     <p style="margin-top:16px;font-size:.85rem;opacity:.7;">
       Сделано с любовью к городу на Волге · 2026
-    </p>
-    <p style="margin-top:10px;font-size:.85rem;opacity:.8;">
-  © 2026 Yudzhen
     </p>
   </footer>
 
@@ -360,4 +249,4 @@
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
-    </html>
+</html>
