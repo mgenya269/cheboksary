@@ -535,6 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const savePlanBtn = document.getElementById('savePlanBtn');
   const editPlanBtn = document.getElementById('editPlanBtn');
   const planDateEl = document.getElementById('planDate');
+  const savedPlanSummary = document.getElementById('savedPlanSummary');
 
   const PLAN_STORAGE_KEY = 'cheboksary_daily_plans_v3';
 
@@ -623,6 +624,24 @@ document.addEventListener('DOMContentLoaded', () => {
         planStatus.style.display = 'none';
       }
     }
+
+    // === ВЫВОД СПИСКА СОХРАНЁННЫХ МЕСТ ПОД ДАТОЙ ===
+    if (savedPlanSummary) {
+      if (!isEditing && currentDayPlan.length > 0) {
+        let html = '<h4>Выбранные места на сегодня:</h4><ul>';
+        currentDayPlan.forEach((id, index) => {
+          const place = ALL_PLACES.find(p => p.id === id);
+          if (place) {
+            html += `<li><strong>${index + 1}.</strong> ${place.name} <span style="font-size:0.85em;color:var(--gray)">(${place.address || ''})</span></li>`;
+          }
+        });
+        html += '</ul>';
+        savedPlanSummary.innerHTML = html;
+        savedPlanSummary.style.display = 'block';
+      } else {
+        savedPlanSummary.style.display = 'none';
+      }
+    }
   }
 
   function renderPlanHistory() {
@@ -693,47 +712,46 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPlanHistory();
 
   // ===== ПОГОДА =====
-async function getWeather() {
-  const weatherText = document.getElementById('weather-text');
-  if (!weatherText) return;
+  async function getWeather() {
+    const weatherText = document.getElementById('weather-text');
+    if (!weatherText) return;
 
-  try {
-    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=56.146&longitude=47.251&current=temperature_2m,weather_code&timezone=Europe%2FMoscow');
-    const data = await res.json();
-    const current = data.current;
-    if (!current) throw new Error('Нет данных');
+    try {
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=56.146&longitude=47.251&current=temperature_2m,weather_code&timezone=Europe%2FMoscow');
+      const data = await res.json();
+      const current = data.current;
+      if (!current) throw new Error('Нет данных');
 
-    const temp = Math.round(current.temperature_2m);
-    const code = current.weather_code;
-    const weatherMap = {
-      0: ['☀️', 'Ясно'], 1: ['🌤️', 'Преимущественно ясно'],
-      2: ['⛅', 'Переменная облачность'], 3: ['☁️', 'Пасмурно'],
-      45: ['🌫️', 'Туман'], 48: ['🌫️', 'Изморозь'],
-      51: ['🌦️', 'Лёгкая морось'], 53: ['🌦️', 'Морось'],
-      55: ['🌧️', 'Сильная морось'], 56: ['🌧️', 'Ледяная морось'],
-      57: ['🌧️', 'Сильная ледяная морось'],
-      61: ['🌦️', 'Небольшой дождь'], 63: ['🌧️', 'Дождь'],
-      65: ['🌧️', 'Сильный дождь'], 66: ['🌧️', 'Ледяной дождь'],
-      67: ['🌧️', 'Сильный ледяной дождь'],
-      71: ['🌨️', 'Небольшой снег'], 73: ['🌨️', 'Снег'],
-      75: ['❄️', 'Сильный снег'], 77: ['🌨️', 'Снежные зёрна'],
-      80: ['🌦️', 'Ливень'], 81: ['🌧️', 'Сильный ливень'],
-      82: ['⛈️', 'Очень сильный ливень'],
-      85: ['🌨️', 'Снегопад'], 86: ['❄️', 'Сильный снегопад'],
-      95: ['⛈️', 'Гроза'], 96: ['⛈️', 'Гроза с градом'],
-      99: ['⛈️', 'Сильная гроза с градом']
-    };
+      const temp = Math.round(current.temperature_2m);
+      const code = current.weather_code;
+      const weatherMap = {
+        0: ['☀️', 'Ясно'], 1: ['🌤️', 'Преимущественно ясно'],
+        2: ['⛅', 'Переменная облачность'], 3: ['☁️', 'Пасмурно'],
+        45: ['🌫️', 'Туман'], 48: ['🌫️', 'Изморозь'],
+        51: ['🌦️', 'Лёгкая морось'], 53: ['🌦️', 'Морось'],
+        55: ['🌧️', 'Сильная морось'], 56: ['🌧️', 'Ледяная морось'],
+        57: ['🌧️', 'Сильная ледяная морось'],
+        61: ['🌦️', 'Небольшой дождь'], 63: ['🌧️', 'Дождь'],
+        65: ['🌧️', 'Сильный дождь'], 66: ['🌧️', 'Ледяной дождь'],
+        67: ['🌧️', 'Сильный ледяной дождь'],
+        71: ['🌨️', 'Небольшой снег'], 73: ['🌨️', 'Снег'],
+        75: ['❄️', 'Сильный снег'], 77: ['🌨️', 'Снежные зёрна'],
+        80: ['🌦️', 'Ливень'], 81: ['🌧️', 'Сильный ливень'],
+        82: ['⛈️', 'Очень сильный ливень'],
+        85: ['🌨️', 'Снегопад'], 86: ['❄️', 'Сильный снегопад'],
+        95: ['⛈️', 'Гроза'], 96: ['⛈️', 'Гроза с градом'],
+        99: ['⛈️', 'Сильная гроза с градом']
+      };
 
-    const [icon, desc] = weatherMap[code] || ['🌡️', 'Погода'];
-    weatherText.textContent = `${icon} Сейчас в Чебоксарах: ${temp > 0 ? '+' : ''}${temp}°C, ${desc}`;
-  } catch (error) {
-    weatherText.textContent = 'Погода временно недоступна';
+      const [icon, desc] = weatherMap[code] || ['🌡️', 'Погода'];
+      weatherText.textContent = `${icon} Сейчас в Чебоксарах: ${temp > 0 ? '+' : ''}${temp}°C, ${desc}`;
+    } catch (error) {
+      weatherText.textContent = 'Погода временно недоступна';
+    }
   }
-}
 
-getWeather();
-// Обновлять погоду каждые 30 минут
-setInterval(getWeather, 30 * 60 * 1000);
+  getWeather();
+  setInterval(getWeather, 30 * 60 * 1000);
 
   // ===== НАРОДНЫЙ КАЛЕНДАРЬ =====
   function getEasterDate(year) {
