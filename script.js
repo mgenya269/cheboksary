@@ -656,6 +656,127 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+// ===== МОЙ ПЛАН НА ДЕНЬ =====
+const planGrid = document.getElementById('planGrid');
+const currentPlanDayEl = document.getElementById('currentPlanDay');
+const planProgressText = document.getElementById('planProgressText');
+const planStatus = document.getElementById('planStatus');
+const resetPlanBtn = document.getElementById('resetPlanBtn');
+
+const PLAN_KEY = 'cheboksary_custom_plan_v2';
+const MAX_PLACES_PER_DAY = 5;
+
+// Состояние: текущий день + массив выбранных мест для каждого дня
+let planState = {
+  currentDay: 1,
+  selectedByDay: {}, // { 1: ['id1', 'id2', ...], 2: [...] }
+  lastVisitDate: new Date().toDateString() // чтобы отслеживать смену дня
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+  if (saved) planState = saved;
+} catch (e) {}
+
+// Проверяем, не наступил ли новый день
+const todayStr = new Date().toDateString();
+if (planState.lastVisitDate && planState.lastVisitDate !== todayStr) {
+  // Если наступил новый день и текущий день уже завершён (выбрано 5 мест)
+  const currentSelected = planState.selectedByDay[planState.currentDay] || [];
+  if (currentSelected.length === MAX_PLACES_PER_DAY) {
+    planState.currentDay += 1;
+    planState.lastVisitDate = todayStr;
+  }
+} else {
+  planState.lastVisitDate = todayStr;
+}
+
+// Все места из data.js
+const ALL_PLACES = PLACES.map((place, index) => ({
+  ...place,
+  id: place.id || 'place-' + index
+}));
+
+function savePlan() {
+  try {
+    localStorage.setItem(PLAN_KEY, JSON.stringify(planState));
+  } catch (e) {}
+}
+
+function renderPlan() {
+  if (!planGrid) return;
+
+  const currentSelected = planState.selectedByDay[planState.currentDay] || [];
+
+  // Обновляем заголовок и прогресс
+  if (currentPlanDayEl) currentPlanDayEl.textContent = planState.currentDay;
+  if (planProgressText) {
+    planProgressText.textContent = `Выбрано: ${currentSelected.length} из ${MAX_PLACES_PER_DAY}`;
+  }
+
+  // Статус: если выбрано 5 мест — показываем сообщение
+  if (planStatus) {
+    if (currentSelected.length === MAX_PLACES_PER_DAY) {
+      planStatus.innerHTML = `✅ <strong>День ${planState.currentDay} сохранён!</strong> Завтра откроется День ${planState.currentDay + 1}.`;
+      planStatus.style.display = 'block';
+      planStatus.style.background = 'rgba(40,124,112,.1)';
+      planStatus.style.color = 'var(--accent)';
+    } else {
+      planStatus.style.display = 'none';
+    }
+  }
+
+  // Отрисовка карточек
+  planGrid.innerHTML = '';
+
+  ALL_PLACES.forEach(place => {
+    const isSelected = currentSelected.includes(place.id);
+    const isDisabled = !isSelected && currentSelected.length >= MAX_PLACES_PER_DAY;
+
+    const card = document.createElement('div');
+    card.className = 'plan-card' + (isSelected ? ' selected' : '') + (isDisabled ? ' disabled' : '');
+    card.dataset.id = place.id;
+
+    card.innerHTML = `
+      <div class="plan-card-cat cat-${place.category || 'sights'}">${CATEGORY_ICONS[place.category] || '📍'}</div>
+      <h4>${place.name}</h4>
+      <p>${place.address || ''}</p>
+      <div class="plan-card-day">День ${place.day}</div>
+    `;
+
+    if (!isSelected && !isDisabled) {
+      card.addEventListener('click', () => {
+        if (currentSelected.length >= MAX_PLACES_PER_DAY) return;
+        
+        if (!planState.selectedByDay[planState.currentDay]) {
+          planState.selectedByDay[planState.currentDay] = [];
+        }
+        planState.selectedByDay[planState.currentDay].push(place.id);
+        savePlan();
+        renderPlan();
+      });
+    }
+
+    planGrid.appendChild(card);
+  });
+}
+
+if (resetPlanBtn) {
+  resetPlanBtn.addEventListener('click', () => {
+    if (confirm('Сбросить весь план и начать с Дня 1?')) {
+      planState = {
+        currentDay: 1,
+        selectedByDay: {},
+        lastVisitDate: new Date().toDateString()
+      };
+      savePlan();
+      renderPlan();
+    }
+  });
+}
+
+renderPlan();
+  
   // ===== НАРОДНЫЙ КАЛЕНДАРЬ =====
   function getEasterDate(year) {
     const a = year % 4;
