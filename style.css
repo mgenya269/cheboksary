@@ -394,3 +394,40 @@ html.accessibility-reduced-motion *::after {
 @media (max-width: 600px) {
   .accessibility-panel { top: 68px; right: 10px; width: calc(100vw - 20px); max-height: calc(100dvh - 82px); }
                        }
+
+/* ФАКТЫ (МОЙ ГОРОД В ЦИФРАХ) */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.fact {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  transition: 0.3s;
+  box-shadow: 0 7px 22px rgba(26, 48, 61, .045);
+}
+
+.fact:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 48, 61, .08);
+}
+
+.fact .num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #b9853e;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.fact .txt {
+  font-size: 0.9rem;
+  color: var(--gray);
+}
