@@ -223,7 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== КАРТА =====
   const mapElement = document.getElementById('placesMap');
-  const mapDayFilter = document.getElementById('mapDayFilter');
 
   if (mapElement && window.maplibregl) {
     let map;
@@ -254,12 +253,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mapReady) return;
         clearMarkers();
 
-        const selectedDay = mapDayFilter ? mapDayFilter.value : 'all';
-
         const visiblePlaces = PLACES.filter(place => {
-          const validCoordinates = Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng));
-          const matchesDay = selectedDay === 'all' || String(place.day) === selectedDay;
-          return validCoordinates && matchesDay;
+          return Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng));
         });
 
         if (!visiblePlaces.length) return;
@@ -273,7 +268,6 @@ document.addEventListener('DOMContentLoaded', () => {
           markerElement.title = place.name;
 
           const popupContent = document.createElement('div');
-
           const title = document.createElement('div');
           title.className = 'map-popup-title';
           title.textContent = place.name;
@@ -283,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           const meta = document.createElement('div');
           meta.className = 'map-popup-meta';
-          meta.textContent = (place.address || '') + ' · День ' + place.day;
+          meta.textContent = place.address || '';
 
           popupContent.append(title, description, meta);
 
@@ -306,22 +300,6 @@ document.addEventListener('DOMContentLoaded', () => {
           map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 40, right: 40 }, maxZoom: 14, duration: 500 });
         }
       }
-
-      if (mapDayFilter) mapDayFilter.addEventListener('change', renderMapMarkers);
-
-      document.querySelectorAll('.map-link').forEach(link => {
-        link.addEventListener('click', event => {
-          event.preventDefault();
-          const day = link.dataset.day;
-          if (mapDayFilter) {
-            mapDayFilter.value = day;
-            renderMapMarkers();
-          }
-          const mapSection = document.getElementById('places-map');
-          if (mapSection) mapSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          window.setTimeout(() => { if (map) map.resize(); }, 350);
-        });
-      });
 
       map.on('load', () => { mapReady = true; map.resize(); renderMapMarkers(); });
       map.on('error', event => { console.warn('Ошибка карты:', event.error || event); });
@@ -506,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
       label.className = 'checklist-item' + (checked ? ' checked' : '');
       label.innerHTML = `
         <input type="checkbox" data-id="${item.id}" ${checked ? 'checked' : ''}>
-        <span>${item.text} <small>· День ${item.day}</small></span>
+        <span>${item.text}</span>
       `;
       checklistList.appendChild(label);
     });
@@ -550,36 +528,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== НОВАЯ ЛОГИКА: ПЛАН НА ДЕНЬ =====
+  // ===== МОЙ ПЛАН НА ДЕНЬ =====
   const planGrid = document.getElementById('planGrid');
   const planStatus = document.getElementById('planStatus');
   const planHistoryList = document.getElementById('planHistoryList');
   const savePlanBtn = document.getElementById('savePlanBtn');
   const editPlanBtn = document.getElementById('editPlanBtn');
   const planDateEl = document.getElementById('planDate');
-  const planTitleEl = document.getElementById('planTitle');
 
   const PLAN_STORAGE_KEY = 'cheboksary_daily_plans_v3';
-  // Структура: { "2026-12-04": ["place-0", "place-3"], "2026-12-05": ["place-5"] }
 
   let savedPlans = {};
-  try {
-    savedPlans = JSON.parse(localStorage.getItem(PLAN_STORAGE_KEY) || '{}');
-  } catch (e) { savedPlans = {}; }
+  try { savedPlans = JSON.parse(localStorage.getItem(PLAN_STORAGE_KEY) || '{}'); } catch (e) { savedPlans = {}; }
 
-  const todayStr = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
+  const todayStr = new Date().toISOString().split('T')[0];
 
-  // Проверяем, есть ли уже план на сегодня
-  let currentDayPlan = savedPlans[todayStr] || [];
-  let isEditing = currentDayPlan.length === 0; // если плана нет — сразу в режиме редактирования
+  let currentDayPlan = savedPlans[todayStr] ? [...savedPlans[todayStr]] : [];
+  let isEditing = currentDayPlan.length === 0;
 
-  // Все места с уникальными ID
   const ALL_PLACES = PLACES.map((place, index) => ({
     ...place,
     id: place.id || 'place-' + index
   }));
 
-  // Собираем все ID мест, куда пользователь уже сходил (во все прошлые дни)
   const visitedPlaceIds = new Set();
   Object.keys(savedPlans).forEach(dateKey => {
     if (dateKey !== todayStr) {
@@ -588,20 +559,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function savePlanToStorage() {
-    try {
-      localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(savedPlans));
-    } catch (e) {}
+    try { localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(savedPlans)); } catch (e) {}
   }
 
   function renderPlan() {
     if (!planGrid) return;
 
-    // Обновляем заголовок и дату
     const now = new Date();
     const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
     if (planDateEl) planDateEl.textContent = dateStr;
 
-    // Рендер карточек
     planGrid.innerHTML = '';
 
     ALL_PLACES.forEach(place => {
@@ -622,21 +589,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!isDisabled) {
         card.addEventListener('click', () => {
-          if (isEditing) {
-            if (currentDayPlan.includes(place.id)) {
-              currentDayPlan = currentDayPlan.filter(id => id !== place.id);
-            } else {
-              currentDayPlan.push(place.id);
-            }
-            renderPlan();
+          if (!isEditing) return;
+          if (currentDayPlan.includes(place.id)) {
+            currentDayPlan = currentDayPlan.filter(id => id !== place.id);
+          } else {
+            currentDayPlan.push(place.id);
           }
+          renderPlan();
         });
       }
 
       planGrid.appendChild(card);
     });
 
-    // Кнопки
     if (savePlanBtn && editPlanBtn) {
       if (isEditing) {
         savePlanBtn.style.display = 'inline-block';
@@ -648,7 +613,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Статус
     if (planStatus) {
       if (!isEditing && currentDayPlan.length > 0) {
         planStatus.innerHTML = `✅ <strong>План на сегодня сохранён!</strong> Выбрано мест: ${currentDayPlan.length}.`;
@@ -667,14 +631,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pastDates = Object.keys(savedPlans)
       .filter(dateKey => dateKey !== todayStr)
-      .sort((a, b) => new Date(b) - new Date(a)); // новые сверху
+      .sort((a, b) => new Date(a) - new Date(b));
 
     if (pastDates.length === 0) {
       planHistoryList.innerHTML = '<p>Пока нет пройденных дней.</p>';
       return;
     }
 
-    pastDates.forEach(dateKey => {
+    pastDates.forEach((dateKey, index) => {
       const placeIds = savedPlans[dateKey];
       const dateObj = new Date(dateKey);
       const dateFormatted = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -683,7 +647,14 @@ document.addEventListener('DOMContentLoaded', () => {
       block.className = 'plan-history-block';
 
       const title = document.createElement('h4');
-      title.textContent = dateFormatted;
+      title.textContent = `День ${index + 1}`;
+      title.style.marginBottom = '4px';
+
+      const dateEl = document.createElement('div');
+      dateEl.textContent = dateFormatted;
+      dateEl.style.fontSize = '0.85rem';
+      dateEl.style.color = 'var(--gray)';
+      dateEl.style.marginBottom = '12px';
 
       const list = document.createElement('ul');
       placeIds.forEach(id => {
@@ -695,7 +666,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      block.append(title, list);
+      block.append(title, dateEl, list);
       planHistoryList.appendChild(block);
     });
   }
@@ -718,6 +689,201 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Инициализация
   renderPlan();
   renderPlanHistory();
+
+  // ===== НАРОДНЫЙ КАЛЕНДАРЬ =====
+  function getEasterDate(year) {
+    const a = year % 4;
+    const b = year % 7;
+    const c = year % 19;
+    const d = (19 * c + 15) % 30;
+    const e = (2 * a + 4 * b - d + 34) % 7;
+    const julianMonth = Math.floor((d + e + 114) / 31);
+    const julianDay = ((d + e + 114) % 31) + 1;
+    const calendarDifference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+    const utcDate = new Date(Date.UTC(year, julianMonth - 1, julianDay + calendarDifference));
+    return new Date(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate());
+  }
+
+  function nearestSundayTo(year, month, day) {
+    const reference = new Date(year, month, day);
+    const before = new Date(year, month, day - reference.getDay());
+    const after = new Date(year, month, day + ((7 - reference.getDay()) % 7));
+    return reference - before <= after - reference ? before : after;
+  }
+
+  function getHolidayPeriod(holiday, year) {
+    if (!holiday) return null;
+
+    switch (holiday.dateRule) {
+      case 'fixed': {
+        const date = new Date(year, holiday.month, holiday.day);
+        return { start: date, end: date, type: 'date' };
+      }
+      case 'easter': {
+        const date = getEasterDate(year);
+        date.setDate(date.getDate() + (holiday.offset || 0));
+        return { start: date, end: date, type: 'date' };
+      }
+      case 'nearestSunday': {
+        const date = nearestSundayTo(year, holiday.month, holiday.day);
+        return { start: date, end: date, type: 'date' };
+      }
+      case 'month': {
+        const start = new Date(year, holiday.month, 1);
+        const end = new Date(year, holiday.month + 1, 0);
+        return { start, end, type: 'month' };
+      }
+      default:
+        return null;
+    }
+  }
+
+  function pluralDays(number) {
+    if (number % 10 === 1 && number % 100 !== 11) return 'день';
+    if ([2, 3, 4].includes(number % 10) && ![12, 13, 14].includes(number % 100)) return 'дня';
+    return 'дней';
+  }
+
+  function formatHolidayPeriod(occurrence) {
+    const holiday = occurrence.holiday;
+    const date = occurrence.start;
+
+    if (occurrence.type === 'month') {
+      const monthName = date.toLocaleDateString('ru-RU', { month: 'long' });
+      return (holiday.approx ? '≈ ' : '') + 'в течение ' + monthName;
+    }
+
+    const formattedDate = date.toLocaleDateString('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    return (holiday.approx ? '≈ ' : '') + formattedDate;
+  }
+
+  function getCalendarOccurrences(year) {
+    const occurrences = [];
+    FOLK_HOLIDAYS.forEach(holiday => {
+      const period = getHolidayPeriod(holiday, year);
+      if (!period) return;
+      if (isNaN(period.start.getTime()) || isNaN(period.end.getTime())) return;
+      occurrences.push({ holiday, start: period.start, end: period.end, type: period.type });
+    });
+    return occurrences.sort((a, b) => a.start - b.start);
+  }
+
+  function dateOnlyValue(date) {
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  function renderFolkCalendar() {
+    const nameElement = document.getElementById('nextHolidayName');
+    const dateElement = document.getElementById('nextHolidayDate');
+    const descElement = document.getElementById('nextHolidayDesc');
+    const countdownElement = document.getElementById('nextHolidayCountdown');
+    const listElement = document.getElementById('holidayList');
+
+    if (!listElement) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const year = today.getFullYear();
+
+    const currentYearEvents = getCalendarOccurrences(year);
+    const nextYearEvents = getCalendarOccurrences(year + 1);
+    const allEvents = [...currentYearEvents, ...nextYearEvents].sort((a, b) => a.start - b.start);
+    const nextEvent = allEvents.find(event => event.end >= today);
+
+    if (nextEvent && nameElement && dateElement && descElement && countdownElement) {
+      nameElement.textContent = nextEvent.holiday.name + ' — ' + nextEvent.holiday.ru;
+      dateElement.textContent = formatHolidayPeriod(nextEvent);
+      descElement.textContent = nextEvent.holiday.desc;
+
+      if (nextEvent.type === 'month') {
+        const isCurrentPeriod = today >= nextEvent.start && today <= nextEvent.end;
+        countdownElement.textContent = isCurrentPeriod
+          ? 'Сейчас ориентировочный период этого обряда'
+          : 'Период указан ориентировочно';
+        countdownElement.style.background = 'rgba(185,75,61,.1)';
+        countdownElement.style.color = '#9c4035';
+      } else {
+        const days = Math.max(0, Math.round(
+          (dateOnlyValue(nextEvent.start) - dateOnlyValue(today)) / 86400000
+        ));
+
+        if (days === 0) {
+          countdownElement.textContent = '🎉 Сегодня — ' + nextEvent.holiday.name + '!';
+          countdownElement.style.background = '#e7f1e9';
+          countdownElement.style.color = '#1e665c';
+        } else {
+          countdownElement.textContent = '⏳ До события: ' + days + ' ' + pluralDays(days);
+          countdownElement.style.background = 'rgba(185,75,61,.1)';
+          countdownElement.style.color = '#9c4035';
+        }
+      }
+    }
+
+    listElement.innerHTML = '';
+
+    currentYearEvents.forEach(occurrence => {
+      const holiday = occurrence.holiday;
+      const isToday = occurrence.type === 'date' &&
+        dateOnlyValue(occurrence.start) === dateOnlyValue(today);
+
+      const item = document.createElement('div');
+      item.className = 'holiday-item' + (isToday ? ' holiday-today' : '');
+
+      const info = document.createElement('div');
+      info.className = 'holiday-info';
+
+      const title = document.createElement('h4');
+      title.textContent = holiday.name + (isToday ? ' — сегодня! 🎉' : '');
+
+      const ruName = document.createElement('p');
+      ruName.className = 'ru-name';
+      ruName.textContent = holiday.ru || '';
+
+      const when = document.createElement('p');
+      when.className = 'date';
+      when.textContent = formatHolidayPeriod(occurrence);
+
+      const desc = document.createElement('p');
+      desc.className = 'desc';
+      desc.textContent = holiday.desc || '';
+
+      info.append(title, ruName, when, desc);
+      item.appendChild(info);
+      listElement.appendChild(item);
+    });
+
+    if (!currentYearEvents.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Праздники пока не добавлены.';
+      listElement.appendChild(empty);
+    }
+  }
+
+  try {
+    renderFolkCalendar();
+
+    function scheduleCalendarRefresh() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const delay = Math.max(1000, nextMidnight.getTime() - now.getTime() + 1000);
+
+      window.setTimeout(() => {
+        try {
+          renderFolkCalendar();
+        } catch (error) {
+          console.warn('Ошибка обновления календаря:', error);
+        }
+        scheduleCalendarRefresh();
+      }, delay);
+    }
+
+    scheduleCalendarRefresh();
+  } catch (error) {
+    console.error('Ошибка календаря:', error);
+  }
+});
