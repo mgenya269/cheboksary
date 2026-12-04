@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Чебоксары — жемчужина Поволжья | Твой личный путеводитель</title>
   <meta name="description" content="Собери свой личный маршрут по Чебоксарам: выбирай места, сохраняй план на день и открывай новые места завтра.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -77,6 +80,12 @@
   <!-- МОЙ ПЛАН НА ДЕНЬ -->
   <section id="my-plan" class="fade-in">
     <h2 class="section-title">Мой план на день</h2>
+    
+    <!-- БЛОК ПОГОДЫ -->
+    <div id="weather-widget" class="weather-widget">
+      <span id="weather-text">Загрузка погоды...</span>
+    </div>
+
     <p class="section-sub">Выбери места, куда хочешь сходить сегодня. Сохрани план — завтра выберешь новые.</p>
 
     <div class="plan-date-wrapper">
@@ -240,9 +249,15 @@
       <a href="#afisha">Афиша</a><a href="#history">История</a><a href="#checklist">Чек-лист</a>
       <a href="#culture">Культура</a><a href="#events">Календарь</a><a href="#about">О городе</a><a href="#details">Детали</a>
     </div>
-    <p style="margin-top:16px;font-size:.85rem;opacity:.7;">
-      Сделано с любовью к городу на Волге · 2026
-    </p>
+    
+    <!-- АВТОРСКИЕ ПЛАШКИ -->
+    <div class="footer-credits">
+      <p>© 2026 Чебоксары — жемчужина Поволжья. Все права защищены.</p>
+      <p>Авторский проект. Сделано с любовью к городу на Волге.</p>
+      <p>Информация носит ознакомительный характер. Даты событий могут меняться.</p>
+      <p>Погода: Open-Meteo. Карта: OpenFreeMap & OpenStreetMap.</p>
+      <p class="font-credits">Шрифты: Manrope © Михаил Шаров, Inter © Расмус Андерссон (SIL OFL).</p>
+    </div>
   </footer>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
