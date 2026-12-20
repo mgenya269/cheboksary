@@ -3061,3 +3061,362 @@ html.accessibility-reduced-motion *::after {
     transition-duration: .01ms !important;
   }
 }
+
+/* ДОПОЛНЕНИЯ И ИСПРАВЛЕНИЯ */
+
+/* Точки маршрута: кнопки всегда в горизонтальном ряду */
+
+.route-item {
+  min-width: 0;
+}
+
+.route-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.route-controls {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.route-controls button {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+.route-controls button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 620px) {
+  .route-item {
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .route-controls {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
+  .route-controls button {
+    flex-shrink: 0;
+  }
+}
+
+/* Отметка посещённого места */
+
+.visited-label {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  margin-top: 9px;
+  color: var(--olive);
+  background: var(--olive-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+/* Сохранённые планы */
+
+.saved-plan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px;
+  background: var(--sand-light);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.saved-plan-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 140px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.saved-plan-info strong {
+  overflow-wrap: anywhere;
+  font-size: .86rem;
+}
+
+.saved-plan-info small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.saved-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Карточки народного календаря */
+
+.folk-holiday-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: var(--sand-light);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow-small);
+}
+
+.folk-holiday-card:nth-child(3n + 1) {
+  background: var(--olive-soft);
+}
+
+.folk-holiday-card:nth-child(3n + 2) {
+  background: var(--sand);
+}
+
+.folk-holiday-card:nth-child(3n) {
+  background: #F1E2DC;
+}
+
+.dark-theme .folk-holiday-card:nth-child(3n) {
+  background: #3A2B27;
+}
+
+.folk-holiday-card h3 {
+  margin-bottom: 0;
+  font-size: 1.15rem;
+}
+
+.folk-holiday-card p {
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.65;
+}
+
+.folk-holiday-subtitle {
+  color: var(--terracotta-dark) !important;
+  font-weight: 600;
+}
+
+.folk-holiday-date {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 10px;
+  color: var(--olive);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+/* Карточки афиши */
+
+.event-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: start;
+  gap: 17px;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow-small);
+}
+
+.event-card:nth-child(3n + 1) {
+  border-top: 3px solid var(--olive);
+}
+
+.event-card:nth-child(3n + 2) {
+  border-top: 3px solid var(--terracotta);
+}
+
+.event-card:nth-child(3n) {
+  border-top: 3px solid #B7A16B;
+}
+
+.event-date {
+  display: flex;
+  min-height: 70px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--olive);
+  background: var(--olive-soft);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.event-date strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.event-date span {
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.event-content {
+  min-width: 0;
+}
+
+.event-content h3 {
+  margin-bottom: 9px;
+  font-size: 1.08rem;
+}
+
+.event-content > p {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.6;
+}
+
+.event-content .event-place,
+.event-content .event-time {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 390px) {
+  .event-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .event-date {
+    min-height: 60px;
+  }
+}
+
+/* Планы в подробностях выбранного дня */
+
+.calendar-plan-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin-top: 9px;
+  color: var(--olive);
+  background: var(--olive-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.calendar-plan-link:hover {
+  border-color: var(--olive);
+}
+
+/* Контрастные границы и заметный фокус */
+
+html.accessibility-high-contrast a,
+html.accessibility-high-contrast button {
+  border: 2px solid currentColor;
+}
+
+html.accessibility-high-contrast :focus-visible {
+  outline: 4px solid #D04A20;
+  outline-offset: 4px;
+}
+
+html.accessibility-high-contrast body.dark-theme {
+  --sand: #101010;
+  --sand-light: #101010;
+  --paper: #181818;
+  --ink: #FFFFFF;
+  --muted: #E5E5E5;
+  --line: #FFFFFF;
+  --olive: #A7F0BA;
+  --olive-soft: #263D2D;
+  --terracotta: #FFB59E;
+  --terracotta-dark: #FFD0C1;
+}
+
+/* Увеличенный текст */
+
+html.accessibility-large-text {
+  font-size: 120%;
+}
+
+/* Убираем фоновые изображения и декоративные эффекты,
+   но не скрываем содержимое сайта и карту */
+
+html.accessibility-no-decorations .hero {
+  background-image: none !important;
+}
+
+html.accessibility-no-decorations .hero-shade {
+  background: none !important;
+}
+
+html.accessibility-no-decorations .about-tile-large {
+  background-image: none !important;
+}
+
+html.accessibility-no-decorations .hero-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+html.accessibility-no-decorations .place-card,
+html.accessibility-no-decorations .card-surface,
+html.accessibility-no-decorations .event-card,
+html.accessibility-no-decorations .folk-holiday-card {
+  box-shadow: none;
+  transform: none;
+}
+
+html.accessibility-no-decorations *,
+html.accessibility-no-decorations *::before,
+html.accessibility-no-decorations *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Видимые границы кнопок и ссылок в режиме доступности */
+
+html.accessibility-high-contrast a,
+html.accessibility-high-contrast button,
+html.accessibility-high-contrast input {
+  outline-offset: 3px;
+}
+
+html.accessibility-high-contrast a:focus-visible,
+html.accessibility-high-contrast button:focus-visible,
+html.accessibility-high-contrast input:focus-visible {
+  outline: 4px solid var(--terracotta);
+}
