@@ -729,9 +729,11 @@
       endDate: parseDateKey(event.end || event.date || event.start)
     }));
 
+    // Сначала оставляем только будущие события, затем выбираем пять ближайших.
     const upcoming = normalized
       .filter((event) => event.startDate && event.endDate && event.endDate >= today)
-      .sort((a, b) => a.startDate - b.startDate);
+      .sort((a, b) => a.startDate - b.startDate)
+      .slice(0, 5);
 
     if (!upcoming.length) {
       grid.appendChild(createElement(
