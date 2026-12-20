@@ -30,7 +30,9 @@ jobs:
 
       - name: Commit updated afisha
         run: |
-          if git diff --quiet -- afisha.json; then
+          git add afisha.json
+
+          if git diff --cached --quiet -- afisha.json; then
             echo "No changes in afisha.json"
             exit 0
           fi
@@ -38,6 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add afisha.json
           git commit -m "Update event afisha"
           git push
