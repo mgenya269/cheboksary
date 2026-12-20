@@ -10,16 +10,15 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
+
     steps:
       - name: Inspect VisitVolga HTML
         run: |
           python3 - <<'PY'
-          from html.parser import HTMLParser
           from urllib.request import Request, urlopen
           import re
 
           url = "https://visitvolga.ru/afisha/"
-
           req = Request(url, headers={
               "User-Agent": "Mozilla/5.0"
           })
@@ -30,51 +29,19 @@ jobs:
               print("URL:", response.url)
               print("HTML SIZE:", len(html))
 
-          class Inspector(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.stack = []
-                  self.matches = []
-                  self.links = []
+          matches = list(re.finditer(
+              r'class=["\'][^"\']*card-afisha__date',
+              html
+          ))
 
-              def handle_starttag(self, tag, attrs):
-                  attrs = dict(attrs)
-                  self.stack.append((tag, attrs, []))
-                  if tag == "a" and attrs.get("href"):
-                      self.links.append(attrs["href"])
+          print("\nFOUND CARDS:", len(matches))
 
-              def handle_data(self, data):
-                  if data.strip() and self.stack:
-                      self.stack[-1][2].append(data.strip())
+          for number, match in enumerate(matches[:3], 1):
+              start = max(0, match.start() - 2500)
+              end = min(len(html), match.end() + 3500)
 
-              def handle_endtag(self, tag):
-                  for i in range(len(self.stack) - 1, -1, -1):
-                      if self.stack[i][0] == tag:
-                          node = self.stack[i]
-                          text = " ".join(node[2])
-                          if re.search(
-                              r"\d{1,2}\s+(декабря|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября)",
-                              text, re.I
-                          ):
-                              attrs = node[1]
-                              self.matches.append((
-                                  tag,
-                                  attrs.get("class", ""),
-                                  attrs.get("id", ""),
-                                  text[:500]
-                              ))
-                          del self.stack[i:]
-                          break
+              print(f"\n========== CARD {number} ==========")
+              print(html[start:end])
+              print(f"\n========== END CARD {number} ==========")
 
-          parser = Inspector()
-          parser.feed(html)
-
-          print("\nDATE ELEMENTS:")
-          for item in parser.matches[-60:]:
-              print(item)
-
-          print("\nPAGINATION:")
-          for link in parser.links:
-              if "PAGEN" in link or "page=" in link:
-                  print(link)
           PY
