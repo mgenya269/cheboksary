@@ -118,26 +118,63 @@
     }));
   };
 
+  // ЗАГРУЗКА ДАННЫХ И АВТОМАТИЧЕСКОЙ АФИШИ
+
   const loadData = () => {
+    const loadAfisha = () => {
+      const baseData = window.CHEBOKSARY_DATA || {};
+
+      fetch('afisha.json', { cache: 'no-store' })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Ошибка загрузки afisha.json: ${response.status}`);
+          }
+
+          return response.json();
+        })
+        .then((afisha) => {
+          if (!Array.isArray(afisha)) {
+            throw new Error('afisha.json должен содержать массив событий');
+          }
+
+          window.CHEBOKSARY_DATA = {
+            ...baseData,
+            afisha
+          };
+
+          console.info(`Загружено событий из afisha.json: ${afisha.length}`);
+        })
+        .catch((error) => {
+          console.warn(
+            'Не удалось загрузить новую афишу. Используются старые данные:',
+            error
+          );
+
+          window.CHEBOKSARY_DATA = baseData;
+        })
+        .finally(() => {
+          normalizeData(window.CHEBOKSARY_DATA);
+          init();
+        });
+    };
+
     if (window.CHEBOKSARY_DATA) {
-      normalizeData(window.CHEBOKSARY_DATA);
-      init();
+      loadAfisha();
       return;
     }
 
     const script = document.createElement('script');
     script.src = 'data.js';
 
-    script.onload = () => {
-      normalizeData(window.CHEBOKSARY_DATA);
-      init();
-    };
+    script.onload = loadAfisha;
 
     script.onerror = () => {
       console.error('Не удалось загрузить data.js');
       const grid = $('placesGrid');
+
       if (grid) {
-        grid.textContent = 'Не удалось загрузить данные. Проверь наличие файла data.js.';
+        grid.textContent =
+          'Не удалось загрузить данные. Проверь наличие файла data.js.';
       }
     };
 
@@ -732,6 +769,10 @@
 
       if (event.time) {
         content.appendChild(createElement('p', 'event-time', `Начало: ${event.time}`));
+      }
+
+      if (event.price) {
+        content.appendChild(createElement('p', 'event-price', `Цена: ${event.price}`));
       }
 
       if (event.url) {
