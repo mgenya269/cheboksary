@@ -1,5 +1,5 @@
 
-name: Inspect VisitVolga links and pagination
+name: Inspect VisitVolga date formats
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
       - name: Install parser
         run: pip install beautifulsoup4
 
-      - name: Inspect cards and pages
+      - name: Collect date formats
         run: |
           python3 - <<'PY'
           from urllib.request import Request, urlopen
@@ -28,65 +28,52 @@ jobs:
 
           def get_page(url):
               request = Request(url, headers={
-                  "User-Agent": "Mozilla/5.0 (compatible; AfishaParser/1.0)"
+                  "User-Agent": "Mozilla/5.0"
               })
               with urlopen(request, timeout=30) as response:
-                  html = response.read().decode("utf-8", "replace")
-                  print("HTTP:", response.status, "|", response.url)
-                  return html
+                  return response.read().decode("utf-8", "replace")
 
-          html = get_page(START)
-          soup = BeautifulSoup(html, "html.parser")
+          first_html = get_page(START)
+          first_soup = BeautifulSoup(first_html, "html.parser")
 
-          cards = soup.select(".card-afisha-shell")
-          print("\nCARDS ON FIRST PAGE:", len(cards))
-
-          print("\n========== LINKS INSIDE FIRST 5 CARDS ==========")
-          for number, card in enumerate(cards[:5], 1):
-              print(f"\nCARD {number}")
-              for link in card.select("a[href]"):
-                  print("TEXT:", link.get_text(" ", strip=True))
-                  print("HREF:", urljoin(BASE, link["href"]))
-
-          print("\n========== PAGINATION LINKS ==========")
           pages = {START}
 
-          for link in soup.select("a[href]"):
-              href = urljoin(START, link["href"])
-              parsed = urlparse(href)
-              params = parse_qs(parsed.query)
+          for link in first_soup.select("a[href]"):
+              url = urljoin(START, link["href"])
+              params = parse_qs(urlparse(url).query)
+              if urlparse(url).path == "/afisha/" and "PAGEN_1" in params:
+                  pages.add(url)
 
-              if "PAGEN_1" in params:
-                  pages.add(href)
-                  print(href)
-
-          print("\nUNIQUE PAGES FOUND:", len(pages))
-          print("\n========== CARD COUNTS BY PAGE ==========")
-
+          dates = set()
           total = 0
 
-          for page_url in sorted(
+          for page in sorted(
               pages,
               key=lambda u: int(
                   parse_qs(urlparse(u).query).get("PAGEN_1", ["1"])[0]
               )
           ):
               try:
-                  page_html = (
-                      html if page_url == START else get_page(page_url)
-                  )
-                  page_soup = BeautifulSoup(page_html, "html.parser")
-                  page_cards = page_soup.select(".card-afisha-shell")
-                  total += len(page_cards)
-                  print(
-                      "PAGE:",
-                      parse_qs(urlparse(page_url).query).get("PAGEN_1", ["1"])[0],
-                      "| CARDS:",
-                      len(page_cards)
-                  )
-                  time.sleep(0.5)
-              except Exception as error:
-                  print("PAGE ERROR:", page_url, str(error))
+                  html = first_html if page == START else get_page(page)
+                  soup = BeautifulSoup(html, "html.parser")
 
-          print("\nTOTAL CARDS FOUND:", total)
+                  for card in soup.select(".card-afisha-shell"):
+                      date = card.select_one(".card-afisha__date")
+                      if date:
+                          dates.add(date.get_text(" ", strip=True))
+                          total += 1
+
+                  print("CHECKED:", page)
+                  time.sleep(0.5)
+
+              except Exception as error:
+                  print("ERROR:", page, error)
+
+          print("\nTOTAL CARDS:", total)
+          print("UNIQUE DATE FORMATS:", len(dates))
+          print("\n========== ALL DATE FORMATS ==========")
+
+          for date in sorted(dates):
+              print(date)
+
           PY
