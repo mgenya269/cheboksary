@@ -1,5 +1,5 @@
 
-name: Inspect VisitVolga afisha source
+name: Inspect VisitVolga links and pagination
 
 on:
   workflow_dispatch:
@@ -12,36 +12,81 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Inspect VisitVolga HTML
+      - name: Install parser
+        run: pip install beautifulsoup4
+
+      - name: Inspect cards and pages
         run: |
           python3 - <<'PY'
           from urllib.request import Request, urlopen
-          import re
+          from urllib.parse import urljoin, urlparse, parse_qs
+          from bs4 import BeautifulSoup
+          import time
 
-          url = "https://visitvolga.ru/afisha/"
-          req = Request(url, headers={
-              "User-Agent": "Mozilla/5.0"
-          })
+          BASE = "https://visitvolga.ru"
+          START = BASE + "/afisha/"
 
-          with urlopen(req, timeout=30) as response:
-              html = response.read().decode("utf-8", "replace")
-              print("HTTP:", response.status)
-              print("URL:", response.url)
-              print("HTML SIZE:", len(html))
+          def get_page(url):
+              request = Request(url, headers={
+                  "User-Agent": "Mozilla/5.0 (compatible; AfishaParser/1.0)"
+              })
+              with urlopen(request, timeout=30) as response:
+                  html = response.read().decode("utf-8", "replace")
+                  print("HTTP:", response.status, "|", response.url)
+                  return html
 
-          matches = list(re.finditer(
-              r'class=["\'][^"\']*card-afisha__date',
-              html
-          ))
+          html = get_page(START)
+          soup = BeautifulSoup(html, "html.parser")
 
-          print("\nFOUND CARDS:", len(matches))
+          cards = soup.select(".card-afisha-shell")
+          print("\nCARDS ON FIRST PAGE:", len(cards))
 
-          for number, match in enumerate(matches[:3], 1):
-              start = max(0, match.start() - 2500)
-              end = min(len(html), match.end() + 3500)
+          print("\n========== LINKS INSIDE FIRST 5 CARDS ==========")
+          for number, card in enumerate(cards[:5], 1):
+              print(f"\nCARD {number}")
+              for link in card.select("a[href]"):
+                  print("TEXT:", link.get_text(" ", strip=True))
+                  print("HREF:", urljoin(BASE, link["href"]))
 
-              print(f"\n========== CARD {number} ==========")
-              print(html[start:end])
-              print(f"\n========== END CARD {number} ==========")
+          print("\n========== PAGINATION LINKS ==========")
+          pages = {START}
 
+          for link in soup.select("a[href]"):
+              href = urljoin(START, link["href"])
+              parsed = urlparse(href)
+              params = parse_qs(parsed.query)
+
+              if "PAGEN_1" in params:
+                  pages.add(href)
+                  print(href)
+
+          print("\nUNIQUE PAGES FOUND:", len(pages))
+          print("\n========== CARD COUNTS BY PAGE ==========")
+
+          total = 0
+
+          for page_url in sorted(
+              pages,
+              key=lambda u: int(
+                  parse_qs(urlparse(u).query).get("PAGEN_1", ["1"])[0]
+              )
+          ):
+              try:
+                  page_html = (
+                      html if page_url == START else get_page(page_url)
+                  )
+                  page_soup = BeautifulSoup(page_html, "html.parser")
+                  page_cards = page_soup.select(".card-afisha-shell")
+                  total += len(page_cards)
+                  print(
+                      "PAGE:",
+                      parse_qs(urlparse(page_url).query).get("PAGEN_1", ["1"])[0],
+                      "| CARDS:",
+                      len(page_cards)
+                  )
+                  time.sleep(0.5)
+              except Exception as error:
+                  print("PAGE ERROR:", page_url, str(error))
+
+          print("\nTOTAL CARDS FOUND:", total)
           PY
