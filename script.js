@@ -1,4 +1,3 @@
-
 'use strict';
 
 (() => {
@@ -165,6 +164,14 @@
       `https://picsum.photos/seed/cheboksary-${encodeURIComponent(place.name)}/800/600`;
   };
 
+  const categoryIcons = {
+    monument: '🗿',
+    museum: '🏛️',
+    park: '🌳',
+    church: '⛪',
+    sights: '📍'
+  };
+
   const getCategoryName = (category) => ({
     sights: 'Достопримечательность',
     monument: 'Памятник',
@@ -172,6 +179,11 @@
     park: 'Парк',
     church: 'Архитектура'
   })[category] || 'Место';
+
+  const getCategoryLabel = (category) => {
+    const icon = categoryIcons[category] || '';
+    return icon ? `${icon} ${getCategoryName(category)}` : getCategoryName(category);
+  };
 
   const getMapUrl = (place) => {
     if (Number.isFinite(place.lat) && Number.isFinite(place.lng)) {
@@ -200,19 +212,35 @@
 
     filtered.forEach((place) => {
       const card = createElement('article', 'place-card');
-      const image = createElement('img', 'place-image');
+      const imageWrap = createElement('div', 'place-card-image-wrap');
+      const image = createElement('img', 'place-card-image');
+
       image.src = getPlaceImage(place);
       image.alt = place.name;
       image.loading = 'lazy';
+
       image.onerror = () => {
         image.onerror = null;
         image.src = `https://picsum.photos/seed/place-${encodeURIComponent(place.name)}/800/600`;
       };
 
+      imageWrap.appendChild(image);
+
       const content = createElement('div', 'place-card-content');
-      content.appendChild(createElement('span', 'category-label', getCategoryName(place.category)));
+
+      content.appendChild(createElement(
+        'span',
+        'category-label',
+        getCategoryLabel(place.category)
+      ));
+
       content.appendChild(createElement('h3', '', place.name));
-      content.appendChild(createElement('p', '', place.description || 'Описание скоро появится.'));
+
+      content.appendChild(createElement(
+        'p',
+        'place-card-description',
+        place.description || 'Описание скоро появится.'
+      ));
 
       if (place.address) {
         content.appendChild(createElement('p', 'place-address', place.address));
@@ -245,7 +273,8 @@
       visitedButton.addEventListener('click', () => toggleVisited(place.id));
 
       content.appendChild(visitedButton);
-      card.append(image, content);
+
+      card.append(imageWrap, content);
       grid.appendChild(card);
     });
   }
@@ -266,7 +295,7 @@
       image.alt = place.name;
     }
 
-    if (category) category.textContent = getCategoryName(place.category);
+    if (category) category.textContent = getCategoryLabel(place.category);
     if (title) title.textContent = place.name;
     if (description) description.textContent = place.description || '';
     if (address) address.textContent = place.address || '';
@@ -352,14 +381,14 @@
 
       const item = createElement('article', 'route-item');
       const number = createElement('span', 'route-number', String(index + 1));
-      const info = createElement('div', 'route-item-info');
+      const info = createElement('div', 'route-info');
 
       info.append(
-        createElement('strong', '', place.name),
-        createElement('small', '', place.address || getCategoryName(place.category))
+        createElement('strong', 'route-place-name', place.name),
+        createElement('small', 'route-place-address', place.address || getCategoryName(place.category))
       );
 
-      const controls = createElement('div', 'route-item-controls');
+      const controls = createElement('div', 'route-controls');
 
       const up = createElement('button', 'icon-button', '↑');
       up.type = 'button';
@@ -519,7 +548,7 @@
     });
   }
 
-  /* КАРТА */
+  /* КАРТА — СУЩЕСТВУЮЩУЮ КАРТУ НЕ МЕНЯЕМ */
 
   function renderMapPlaces() {
     const list = $('mapPlaceList');
@@ -624,6 +653,7 @@
     const next = upcoming[0];
 
     if (nextName) nextName.textContent = next?.holiday.name || 'Календарь традиций';
+
     if (nextDate) {
       nextDate.textContent = next
         ? formatDateRange(next.start, next.end)
@@ -678,6 +708,7 @@
         'Открыть афишу Чебоксар ↗',
         'text-link'
       ));
+
       return;
     }
 
@@ -691,6 +722,7 @@
       );
 
       const content = createElement('div', 'event-content');
+
       content.append(
         createElement('span', 'category-label', event.type || 'Событие'),
         createElement('h3', '', event.title || 'Событие'),
@@ -782,18 +814,29 @@
   }
 
   function renderCalendarDetails() {
-    const detailsBox = $('calendarSelectedDate') || $('calendarDayDetails');
+    const selectedTitle = $('calendarSelectedDate');
+    const detailsBox = $('calendarDayDetails');
     if (!detailsBox) return;
+
+    if (selectedTitle) {
+      selectedTitle.textContent = formatDate(selectedCalendarDate, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
 
     detailsBox.replaceChildren();
 
     const key = dateKey(selectedCalendarDate);
     const plans = savedPlans.filter((plan) => plan.date === key);
 
-    detailsBox.appendChild(createElement('strong', '', formatDate(selectedCalendarDate)));
-
     if (!plans.length) {
-      detailsBox.appendChild(createElement('p', '', 'На эту дату нет сохранённых прогулок.'));
+      detailsBox.appendChild(createElement(
+        'p',
+        'empty-state',
+        'На эту дату нет сохранённых прогулок.'
+      ));
       return;
     }
 
@@ -815,11 +858,13 @@
 
     history.forEach((item) => {
       const card = createElement('article', 'timeline-item');
+
       card.append(
         createElement('span', 'timeline-year', item.year),
         createElement('h3', '', item.event),
         createElement('p', '', item.desc || item.description || '')
       );
+
       timeline.appendChild(card);
     });
   }
@@ -832,10 +877,12 @@
 
     details.forEach((item) => {
       const card = createElement('article', 'detail-card');
+
       card.append(
         createElement('h3', '', item.title),
         createElement('p', '', item.text)
       );
+
       grid.appendChild(card);
     });
   }
@@ -985,18 +1032,27 @@
   function initTheme() {
     const button = $('themeToggle');
     const savedTheme = readStorage(STORAGE.theme, 'light');
+    const theme = savedTheme === 'dark' ? 'dark' : 'light';
 
-    document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.theme = theme;
+    document.body.classList.toggle('dark-theme', theme === 'dark');
 
     if (!button) return;
 
+    button.setAttribute('aria-label', 'Сменить тему');
+    button.setAttribute('title', 'Сменить тему');
+
     button.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const next = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+
       document.documentElement.dataset.theme = next;
+      document.body.classList.toggle('dark-theme', next === 'dark');
       writeStorage(STORAGE.theme, next);
+
+      button.setAttribute('aria-label', 'Сменить тему');
       button.setAttribute(
-        'aria-label',
-        next === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'
+        'title',
+        next === 'dark' ? 'Сменить на светлую тему' : 'Сменить на тёмную тему'
       );
     });
   }
@@ -1009,12 +1065,14 @@
     const close = $('accessibilityClose');
     const apply = $('accessibilityApply');
     const reset = $('accessibilityReset');
+    const master = $('accessibilityMaster');
 
     const inputs = {
       largeText: $('accessibilityLargeText'),
       contrast: $('accessibilityContrast'),
       controls: $('accessibilityControls'),
-      motion: $('accessibilityMotion')
+      motion: $('accessibilityMotion'),
+      decorations: $('accessibilityDecorations')
     };
 
     const saved = readStorage(STORAGE.accessibility, {});
@@ -1023,31 +1081,52 @@
       if (input) input.checked = Boolean(saved[key]);
     });
 
+    const syncMaster = () => {
+      if (!master) return;
+
+      const available = Object.values(inputs).filter(Boolean);
+
+      master.checked = available.length > 0 && available.every((input) => input.checked);
+      master.indeterminate = available.some((input) => input.checked) && !master.checked;
+    };
+
     const applySettings = () => {
-      document.body.classList.toggle('large-text', Boolean(inputs.largeText?.checked));
-      document.body.classList.toggle('high-contrast', Boolean(inputs.contrast?.checked));
-      document.body.classList.toggle('large-controls', Boolean(inputs.controls?.checked));
-      document.body.classList.toggle('reduce-motion', Boolean(inputs.motion?.checked));
+      const root = document.documentElement;
+
+      root.classList.toggle('accessibility-large-text', Boolean(inputs.largeText?.checked));
+      root.classList.toggle('accessibility-high-contrast', Boolean(inputs.contrast?.checked));
+      root.classList.toggle('accessibility-large-controls', Boolean(inputs.controls?.checked));
+      root.classList.toggle('accessibility-reduced-motion', Boolean(inputs.motion?.checked));
+      root.classList.toggle('accessibility-no-decorations', Boolean(inputs.decorations?.checked));
 
       writeStorage(STORAGE.accessibility, {
         largeText: Boolean(inputs.largeText?.checked),
         contrast: Boolean(inputs.contrast?.checked),
         controls: Boolean(inputs.controls?.checked),
-        motion: Boolean(inputs.motion?.checked)
+        motion: Boolean(inputs.motion?.checked),
+        decorations: Boolean(inputs.decorations?.checked)
       });
+
+      syncMaster();
     };
 
     applySettings();
 
-    $('accessibilityMaster')?.addEventListener('change', (event) => {
+    master?.addEventListener('change', () => {
       Object.values(inputs).forEach((input) => {
-        if (input) input.checked = event.target.checked;
+        if (input) input.checked = master.checked;
       });
+
       applySettings();
+    });
+
+    Object.values(inputs).forEach((input) => {
+      input?.addEventListener('change', applySettings);
     });
 
     apply?.addEventListener('click', () => {
       applySettings();
+
       if (panel) panel.hidden = true;
       toggle?.setAttribute('aria-expanded', 'false');
     });
@@ -1056,18 +1135,28 @@
       Object.values(inputs).forEach((input) => {
         if (input) input.checked = false;
       });
+
       applySettings();
     });
 
+    toggle?.setAttribute('aria-label', 'Режим для слабовидящих');
+
     toggle?.addEventListener('click', () => {
       if (!panel) return;
+
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
+
+      if (!panel.hidden) {
+        panel.querySelector('input, button')?.focus();
+      }
     });
 
     close?.addEventListener('click', () => {
       if (panel) panel.hidden = true;
+
       toggle?.setAttribute('aria-expanded', 'false');
+      toggle?.focus();
     });
   }
 
@@ -1081,6 +1170,7 @@
 
     toggle.addEventListener('click', () => {
       const opened = toggle.getAttribute('aria-expanded') !== 'true';
+
       toggle.setAttribute('aria-expanded', String(opened));
       menu.classList.toggle('is-open', opened);
     });
@@ -1107,6 +1197,7 @@
 
       filters.querySelectorAll('[data-filter]').forEach((item) => {
         const active = item === button;
+
         item.classList.toggle('is-active', active);
         item.setAttribute('aria-pressed', String(active));
       });
@@ -1128,6 +1219,7 @@
         calendarDate.getMonth() - 1,
         1
       );
+
       renderCalendar();
     });
 
@@ -1137,6 +1229,7 @@
         calendarDate.getMonth() + 1,
         1
       );
+
       renderCalendar();
     });
 
@@ -1154,6 +1247,7 @@
       link.addEventListener('click', (event) => {
         const id = link.getAttribute('href').slice(1);
         const target = $(id);
+
         if (!target) return;
 
         event.preventDefault();
